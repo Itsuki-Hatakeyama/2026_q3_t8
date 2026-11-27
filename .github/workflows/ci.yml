@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 不要ファイルが含まれていないか確認
+        run: |
+          bad=$(git ls-files | grep -E '(^|/)(\.DS_Store|\.env)$' || true)
+          if [ -n "$bad" ]; then
+            echo "コミットしてはいけないファイルがあります:"
+            echo "$bad"
+            exit 1
+          fi
+          echo "OK"
+
+      # 言語が決まったらここに lint / test / build を追加する
+      # 例（Node.js）:
+      # - uses: actions/setup-node@v4
+      #   with:
+      #     node-version: 20
+      # - run: npm ci
+      # - run: npm run lint
+      # - run: npm test

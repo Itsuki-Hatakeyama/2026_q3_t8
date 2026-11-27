@@ -1,0 +1,37 @@
+# ===== macOS =====
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ===== エディタ =====
+# VS Code: 共有する設定ファイルだけ残す
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# ===== 環境変数・秘密情報（絶対にコミットしない） =====
+.env
+.env.*
+!.env.example
+
+# ===== ログ・一時ファイル =====
+*.log
+tmp/
+temp/
+
+# ===== Node.js（使う場合） =====
+node_modules/
+dist/
+build/
+.next/
+coverage/
+
+# ===== Python（使う場合） =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
