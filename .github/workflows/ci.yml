@@ -20,11 +20,26 @@ jobs:
           fi
           echo "OK"
 
-      # 言語が決まったらここに lint / test / build を追加する
-      # 例（Node.js）:
-      # - uses: actions/setup-node@v4
-      #   with:
-      #     node-version: 20
-      # - run: npm ci
-      # - run: npm run lint
-      # - run: npm test
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # postinstall で prisma generate（DBクライアントの生成）も実行される
+      - name: 依存関係のインストール
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: フォーマット確認（落ちたら npm run format で直す）
+        run: npm run format:check
+
+      - name: 型チェック
+        run: npm run typecheck
+
+      - name: テスト
+        run: npm test
+
+      - name: ビルド
+        run: npm run build

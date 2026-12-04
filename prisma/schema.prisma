@@ -1,0 +1,137 @@
+// ============================================================
+// DB スキーマ（たたき台）
+// 要件定義書（requirements）から最低限のテーブルを起こしたもの。
+// DB設計は別途進行中なので、確定したらこのファイルを差し替える。
+//
+// 変更したら `npm run db:push` でローカルDBに反映する。
+// ============================================================
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// ランク（要件 3.4）。値は src/lib/game/rank.ts と揃える
+enum Rank {
+  DOPAGAKI // ドパガキ
+  KUSOGAKI // クソガキ
+  GAKI // ガキ
+  SEROGAKI // セロガキ
+}
+
+/// キャラのティア（要件 3.3 表3-1）
+enum Tier {
+  G
+  S
+  A
+  B
+  C
+  D
+}
+
+/// 計測の状態（要件 3.2）
+enum MeasurementStatus {
+  IN_PROGRESS // 開始ボタンを押して計測中
+  ACHIEVED // 達成
+  FAILED // 失敗
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique // TODO: 認証方式が決まったら見直す
+  passwordHash String
+  name         String
+  rank         Rank     @default(DOPAGAKI)
+  /// 今のランクでの勝利数（昇格したら 0 に戻す）
+  winsInRank   Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  targetWindows TargetWindow[]
+  measurements  Measurement[]
+  gachaDraws    GachaDraw[]
+}
+
+/// 目標時間帯。変更は翌週から反映するため、反映開始週ごとに履歴で持つ
+model TargetWindow {
+  id            String   @id @default(cuid())
+  userId        String
+  /// 開始時刻（JST 0:00 からの分。0〜1439）
+  startMinute   Int
+  /// 終了時刻（JST 0:00 からの分。0〜1439）。開始より小さければ日付をまたぐ
+  endMinute     Int
+  /// 反映が始まるゲーム週（その週の月曜の日付 "YYYY-MM-DD"）
+  effectiveFrom String
+  createdAt     DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, effectiveFrom])
+}
+
+/// 1回の計測（開始〜終了ボタン）
+model Measurement {
+  id             String            @id @default(cuid())
+  userId         String
+  /// 達成として数えるゲーム日（"YYYY-MM-DD"。終了時刻が属する日）
+  gameDay        String
+  scheduledStart DateTime
+  scheduledEnd   DateTime
+  startedAt      DateTime
+  endedAt        DateTime?
+  status         MeasurementStatus @default(IN_PROGRESS)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, gameDay])
+}
+
+/// 週1回のガチャ結果 = その週の所持キャラ
+model GachaDraw {
+  id           String   @id @default(cuid())
+  userId       String
+  /// ガチャを引いたゲーム週（月曜の日付 "YYYY-MM-DD"）
+  gameWeek     String
+  /// 引いた時点の達成日数（1〜7）
+  achievedDays Int
+  /// 引いた時点のランク（対戦相手を探すときに使う。未決事項 U-4）
+  rankAtDraw   Rank
+  tier         Tier
+  /// キャラID（src/lib/game/characters.ts の id）
+  characterId  String
+  basePoint    Int
+  /// TODO: EXP の付き方が決まったら見直す（未決事項 U-8, U-9）
+  exp          Int      @default(0)
+  drawnAt      DateTime @default(now())
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// このキャラで行った対戦（対戦したらキャラはリセット扱い）
+  battle          Battle?  @relation("MyBattle")
+  /// 他ユーザーの対戦相手として使われた記録
+  opponentBattles Battle[] @relation("OpponentBattles")
+
+  @@unique([userId, gameWeek])
+  @@index([gameWeek, rankAtDraw])
+}
+
+/// 対戦結果
+model Battle {
+  id             String   @id @default(cuid())
+  drawId         String   @unique
+  /// 相手のガチャ結果。null のときは NPC と対戦した
+  opponentDrawId String?
+  /// 対戦時の自分のランク
+  rank           Rank
+  myTotal        Int
+  opponentTotal  Int
+  won            Boolean
+  promoted       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  draw         GachaDraw  @relation("MyBattle", fields: [drawId], references: [id], onDelete: Cascade)
+  opponentDraw GachaDraw? @relation("OpponentBattles", fields: [opponentDrawId], references: [id], onDelete: SetNull)
+}
