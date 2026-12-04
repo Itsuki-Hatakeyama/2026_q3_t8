@@ -62,26 +62,17 @@ cd 2026_q3_t8
 bash scripts/setup.sh
 ```
 
-`scripts/setup.sh` が必要なものをまとめて入れる。何回実行しても大丈夫なので、`git pull` のあとでパッケージや DB の設計が変わったときも、もう一度実行すればよい。
-
-| やること | 内容 |
-|---|---|
-| Node.js | 無い・古い場合は、nvm（バージョン管理ツール）で Node.js 24 を入れる |
-| npm パッケージ | `package-lock.json` のとおりにインストール |
-| `.env` | 無ければ `.env.example` からコピー |
-| DB | DB を操作するコードを生成し、ローカルの DB（`dev.db`）を作る |
-| VS Code 拡張機能 | ESLint・Prettier など。不要なら `bash scripts/setup.sh --no-vscode` |
+`scripts/setup.sh` は、Node.js が無い・古い場合に nvm で Node.js 24 を入れてから、npm のパッケージをインストールする。何回実行しても大丈夫なので、`git pull` のあとでパッケージが変わったときも、もう一度実行すればよい。
 
 終わったら `npm run dev` で起動し、http://localhost:3000 を開く。
+（Node.js を新しく入れた場合は、先にターミナルを開き直す）
 
-### うまくいかないとき
+DB を使う作業をするときは、追加で次を実行してローカルの DB を作る。
 
-| 症状 | 対処 |
-|---|---|
-| セットアップ直後に `node: command not found` | ターミナル（VS Code の場合は VS Code ごと）を開き直す |
-| 「ディスクの空きが足りません」 | 2GB 以上空けてから、もう一度実行する |
-| 「Git が見つかりません」 | `xcode-select --install` を実行してから、もう一度実行する |
-| それ以外 | エラーメッセージをコピーしてチームに相談 |
+```bash
+cp .env.example .env
+npm run db:push
+```
 
 ### よく使うコマンド
 
