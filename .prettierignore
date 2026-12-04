@@ -1,0 +1,7 @@
+# 自動生成されるファイル
+src/generated/
+next-env.d.ts
+package-lock.json
+
+# ドキュメントは手で整形しているので対象外にする
+*.md

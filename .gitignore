@@ -22,12 +22,23 @@
 tmp/
 temp/
 
-# ===== Node.js（使う場合） =====
+# ===== Node.js / Next.js =====
 node_modules/
 dist/
 build/
 .next/
+out/
 coverage/
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# ===== Prisma =====
+# prisma generate で自動生成される
+src/generated/
+# ローカルの SQLite ファイル
+*.db
+*.db-journal
 
 # ===== Python（使う場合） =====
 __pycache__/

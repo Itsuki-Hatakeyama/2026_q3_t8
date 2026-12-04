@@ -33,7 +33,7 @@
 | DB設計 | 進行中 |
 | キャラデザ | 進行中 |
 | 相性・基礎ポイントなどのバランス調整 | 進行中 |
-| 実装 | 未着手 |
+| 実装 | 着手（土台のみ） |
 
 ## メンバー
 
@@ -43,16 +43,110 @@
 
 ## 技術スタック
 
-- 言語：（未定）
-- フレームワーク：（未定）
+| 用途 | 使うもの |
+|---|---|
+| 言語 | TypeScript |
+| フレームワーク | Next.js 16（App Router）。画面と API を1つのプロジェクトで書く |
+| 見た目 | Tailwind CSS v4 |
+| DB | Prisma 7 + SQLite（ローカル開発用。本番環境の DB は未定） |
+| テスト | Vitest |
+| コードチェック・整形 | ESLint / Prettier |
 
 ## セットアップ
+
+ターミナルで次を実行する（Mac 用）。
 
 ```bash
 git clone https://github.com/Itsuki-Hatakeyama/2026_q3_t8.git
 cd 2026_q3_t8
-# 依存関係のインストール手順は技術スタック決定後に追記
+bash scripts/setup.sh
 ```
+
+`scripts/setup.sh` が必要なものをまとめて入れる。何回実行しても大丈夫なので、`git pull` のあとでパッケージや DB の設計が変わったときも、もう一度実行すればよい。
+
+| やること | 内容 |
+|---|---|
+| Node.js | 無い・古い場合は、nvm（バージョン管理ツール）で Node.js 24 を入れる |
+| npm パッケージ | `package-lock.json` のとおりにインストール |
+| `.env` | 無ければ `.env.example` からコピー |
+| DB | DB を操作するコードを生成し、ローカルの DB（`dev.db`）を作る |
+| VS Code 拡張機能 | ESLint・Prettier など。不要なら `bash scripts/setup.sh --no-vscode` |
+
+終わったら `npm run dev` で起動し、http://localhost:3000 を開く。
+
+### うまくいかないとき
+
+| 症状 | 対処 |
+|---|---|
+| セットアップ直後に `node: command not found` | ターミナル（VS Code の場合は VS Code ごと）を開き直す |
+| 「ディスクの空きが足りません」 | 2GB 以上空けてから、もう一度実行する |
+| 「Git が見つかりません」 | `xcode-select --install` を実行してから、もう一度実行する |
+| それ以外 | エラーメッセージをコピーしてチームに相談 |
+
+### よく使うコマンド
+
+| コマンド | 内容 |
+|---|---|
+| `npm run dev` | 開発用サーバーを起動 |
+| `npm test` | テストを実行 |
+| `npm run lint` | コードのチェック |
+| `npm run format` | コードの整形 |
+| `npm run typecheck` | 型チェック |
+| `npm run build` | 本番用ビルド |
+| `npm run db:push` | `prisma/schema.prisma` の変更を DB に反映 |
+| `npm run db:studio` | DB の中身をブラウザで見る |
+
+## フォルダ構成
+
+```
+.
+├── prisma/
+│   └── schema.prisma       DB の設計（たたき台。DB設計が決まったら差し替え）
+├── public/
+│   └── characters/         キャラ画像を置く
+├── src/
+│   ├── app/                画面と API（フォルダ名がそのまま URL になる）
+│   │   ├── page.tsx        index（/）
+│   │   ├── signup/ signin/ profile/ home/ measure/ gacha/ battle/
+│   │   └── api/            API（各フォルダの route.ts）
+│   ├── components/         複数の画面で使う部品
+│   ├── lib/
+│   │   ├── game/           ゲームのルール（下の表）
+│   │   ├── db.ts           DB への接続
+│   │   └── auth.ts         ログイン状態の取得（認証方式が決まったら実装）
+│   └── generated/          Prisma が自動生成する（コミットしない）
+├── requirements            MVP要件定義書
+└── package.json など        設定ファイル
+```
+
+### 画面と API
+
+| 画面 | URL | API |
+|---|---|---|
+| index | `/` | |
+| signup | `/signup` | `POST /api/auth/signup` |
+| signin | `/signin` | `POST /api/auth/signin`、`POST /api/auth/signout` |
+| プロフィール | `/profile` | `PUT /api/profile` |
+| home | `/home` | |
+| 計測 | `/measure` | `POST /api/measurements/start`、`POST /api/measurements/end` |
+| ガチャ | `/gacha` | `POST /api/gacha` |
+| 対戦 | `/battle` | `POST /api/battle` |
+
+画面は仮表示、API は「未実装（501）」を返すだけの状態。各ファイルのコメントに実装する内容を書いてある。
+
+### ゲームのルール（`src/lib/game/`）
+
+要件定義書のルールを、画面や DB に依存しない関数にまとめている。テストは同じフォルダの `*.test.ts`。
+
+| ファイル | 内容 | 要件定義書 |
+|---|---|---|
+| `gameTime.ts` | ゲーム日・ゲーム週（4:00 区切り、JST） | 3.1 |
+| `measurement.ts` | 目標時間帯のチェック、達成の判定、達成日数 | 3.2 |
+| `characters.ts` | キャラとティア | 3.3 表3-1 |
+| `gacha.ts` | 排出率、ガチャを引けるか、抽選 | 3.3 表3-2 |
+| `rank.ts` | ランクと昇格 | 3.4 |
+| `battle.ts` | 勝敗、対戦相手の選び方 | 3.5 |
+| `balance.ts` | 基礎ポイント・NPC（**仮の値**。バランス調整で決まったら差し替え） | — |
 
 ## 開発の流れ
 
@@ -70,6 +164,7 @@ cd 2026_q3_t8
    git add .
    git commit -m "feat: ログイン画面を追加"
    ```
+   push する前に `npm run lint`・`npm run format`・`npm test` を実行しておくと、CI で落ちにくい
 4. push して GitHub で Pull Request を作る
    ```bash
    git push -u origin feature/作業内容

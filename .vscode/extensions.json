@@ -2,6 +2,11 @@
   "recommendations": [
     "editorconfig.editorconfig",
     "eamodio.gitlens",
-    "github.vscode-pull-request-github"
+    "github.vscode-pull-request-github",
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "bradlc.vscode-tailwindcss",
+    "prisma.prisma",
+    "vitest.explorer"
   ]
 }
