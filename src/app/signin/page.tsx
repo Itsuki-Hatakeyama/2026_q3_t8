@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
-import { ScreenPlaceholder } from "@/components/ScreenPlaceholder";
+import { SigninForm } from "./SigninForm";
 
 // API: POST /api/auth/signin
 export const metadata: Metadata = { title: "ログイン" };
 
 export default function SigninPage() {
   return (
-    <ScreenPlaceholder
-      title="ログイン"
-      items={[
-        "ログインフォーム",
-        "ログイン後はプロフィール（目標時間帯の設定）→ home へ進む",
-      ]}
-      links={[{ href: "/signup", label: "新規登録はこちら" }]}
-    />
+    <main className="mx-auto w-full max-w-md flex-1 px-4 py-10">
+      <h1 className="text-2xl font-bold">ログイン</h1>
+      <SigninForm />
+    </main>
   );
 }
