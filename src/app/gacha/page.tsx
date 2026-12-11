@@ -1,23 +1,19 @@
 import type { Metadata } from "next";
-import { ScreenPlaceholder } from "@/components/ScreenPlaceholder";
+import Link from "next/link";
+import { GachaClient } from "./GachaClient";
 
-// API: POST /api/gacha
-// ロジック: @/lib/game/gacha（getGachaRates, canDrawGacha）
+// API: GET / POST /api/gacha
+// ロジック: @/lib/game/gacha（getGachaRates, canDrawGacha, drawCharacter）
 export const metadata: Metadata = { title: "ガチャ" };
 
 export default function GachaPage() {
   return (
-    <ScreenPlaceholder
-      title="ガチャ"
-      items={[
-        "現在の排出率",
-        "ガチャを引く（週1回・達成1日以上）",
-        "結果（獲得キャラ）",
-      ]}
-      links={[
-        { href: "/battle", label: "対戦へ" },
-        { href: "/home", label: "ホームへ" },
-      ]}
-    />
+    <main>
+      <h1>ガチャ</h1>
+      <GachaClient />
+      <nav>
+        <Link href="/battle">対戦へ</Link> ／ <Link href="/home">ホームへ</Link>
+      </nav>
+    </main>
   );
 }
