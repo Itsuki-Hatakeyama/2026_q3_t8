@@ -1,6 +1,8 @@
+
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   findSessionForStart,
@@ -10,10 +12,23 @@ import {
   type ScheduledSession,
 } from "@/lib/game/measurement";
 import { toGameWeek } from "@/lib/game/gameTime";
+import { BottomNav } from "@/components/BottomNav";
+
+import styles from "@/app/measure/measure.module.css";
+import sleepStyles from "@/app/measure/sleeping.module.css";
+import resultStyles from "@/app/measure/result.module.css";
+
+/* =====================================
+   定数・テストモード
+===================================== */
 
 const PROFILE_SETTINGS_KEY = "dopagaki:profile-settings";
-const PROFILE_SETTINGS_UPDATE_EVENT = "dopagaki:profile-settings-update";
+const PROFILE_SETTINGS_UPDATE_EVENT =
+  "dopagaki:profile-settings-update";
+
 const STORAGE_READ_ERROR = "!storage-read-error!";
+
+// ローカル開発専用のテストモード
 const TEST_MODE =
   process.env.NODE_ENV === "development" &&
   process.env.NEXT_PUBLIC_MEASURE_TEST_MODE === "true";
@@ -24,12 +39,25 @@ type ProfileSettings = {
   effectiveFrom: string;
 };
 
+/* =====================================
+   プロフィール設定の取得
+===================================== */
+
 function subscribeToProfileSettings(onChange: () => void) {
   window.addEventListener("storage", onChange);
-  window.addEventListener(PROFILE_SETTINGS_UPDATE_EVENT, onChange);
+
+  window.addEventListener(
+    PROFILE_SETTINGS_UPDATE_EVENT,
+    onChange,
+  );
+
   return () => {
     window.removeEventListener("storage", onChange);
-    window.removeEventListener(PROFILE_SETTINGS_UPDATE_EVENT, onChange);
+
+    window.removeEventListener(
+      PROFILE_SETTINGS_UPDATE_EVENT,
+      onChange,
+    );
   };
 }
 
@@ -55,12 +83,23 @@ function parseProfileSettings(snapshot: string): {
       error: "ブラウザーのプロフィール設定を読み込めません。",
     };
   }
-  if (!snapshot) return { settings: null, error: "" };
+
+  if (!snapshot) {
+    return {
+      settings: null,
+      error: "",
+    };
+  }
 
   try {
     const value: unknown = JSON.parse(snapshot);
-    if (typeof value !== "object" || value === null) throw new Error();
+
+    if (typeof value !== "object" || value === null) {
+      throw new Error();
+    }
+
     const settings = value as Record<string, unknown>;
+
     if (
       typeof settings.startTime !== "string" ||
       typeof settings.endTime !== "string" ||
@@ -72,10 +111,14 @@ function parseProfileSettings(snapshot: string): {
       throw new Error();
     }
 
-    const effectiveDate = new Date(`${settings.effectiveFrom}T00:00:00Z`);
+    const effectiveDate = new Date(
+      `${settings.effectiveFrom}T00:00:00Z`,
+    );
+
     if (
       !Number.isFinite(effectiveDate.getTime()) ||
-      effectiveDate.toISOString().slice(0, 10) !== settings.effectiveFrom
+      effectiveDate.toISOString().slice(0, 10) !==
+        settings.effectiveFrom
     ) {
       throw new Error();
     }
@@ -85,48 +128,88 @@ function parseProfileSettings(snapshot: string): {
       endTime: settings.endTime,
       effectiveFrom: settings.effectiveFrom,
     };
+
     const validation = validateTargetWindow({
       startMinute: timeToMinute(profileSettings.startTime),
       endMinute: timeToMinute(profileSettings.endTime),
     });
-    if (!validation.ok) throw new Error();
 
-    return { settings: profileSettings, error: "" };
+    if (!validation.ok) {
+      throw new Error();
+    }
+
+    return {
+      settings: profileSettings,
+      error: "",
+    };
   } catch {
     return {
       settings: null,
-      error: "プロフィールの目標時間帯を読み取れません。設定を保存し直してください。",
+      error:
+        "プロフィールの目標時間帯を読み取れません。設定を保存し直してください。",
     };
   }
 }
 
-// 計測ページ専用の表示と開始時刻判定を担当する。計測記録のAPI連携は別責務。
+/* =====================================
+   計測コンポーネント
+===================================== */
+
+// 計測ページ専用の表示と開始時刻判定を担当する。
+// 計測記録のAPI連携は別責務。
+
 export function MeasureSleepToggle() {
   const [now, setNow] = useState<Date | null>(null);
-  const [sleepStartedAt, setSleepStartedAt] = useState<Date | null>(null);
-  const [sleepSession, setSleepSession] = useState<ScheduledSession | null>(
-    null,
-  );
-  const [result, setResult] = useState<"ACHIEVED" | "FAILED" | null>(null);
+
+  const [sleepStartedAt, setSleepStartedAt] =
+    useState<Date | null>(null);
+
+  const [sleepSession, setSleepSession] =
+    useState<ScheduledSession | null>(null);
+
+  const [result, setResult] =
+    useState<"ACHIEVED" | "FAILED" | null>(null);
+
   const settingsSnapshot = useSyncExternalStore(
     subscribeToProfileSettings,
     getProfileSettingsSnapshot,
     getServerProfileSettingsSnapshot,
   );
-  const { settings, error } = parseProfileSettings(settingsSnapshot);
+
+  const { settings, error } =
+    parseProfileSettings(settingsSnapshot);
+
+  /* =====================================
+     現在時刻の更新
+  ===================================== */
 
   useEffect(() => {
-    const initialUpdate = window.setTimeout(() => setNow(new Date()), 0);
-    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    const initialUpdate = window.setTimeout(
+      () => setNow(new Date()),
+      0,
+    );
+
+    const timer = window.setInterval(
+      () => setNow(new Date()),
+      1000,
+    );
+
     return () => {
       window.clearTimeout(initialUpdate);
       window.clearInterval(timer);
     };
   }, []);
 
+  /* =====================================
+     計測開始条件
+  ===================================== */
+
   const effectiveNow = now ?? new Date(0);
+
   const settingsAreEffective =
-    settings !== null && settings.effectiveFrom <= toGameWeek(effectiveNow);
+    settings !== null &&
+    settings.effectiveFrom <= toGameWeek(effectiveNow);
+
   const targetWindow =
     settings && settingsAreEffective
       ? {
@@ -134,24 +217,42 @@ export function MeasureSleepToggle() {
           endMinute: timeToMinute(settings.endTime),
         }
       : null;
+
   const session =
-    targetWindow && now ? findSessionForStart(targetWindow, now) : null;
+    targetWindow && now
+      ? findSessionForStart(targetWindow, now)
+      : null;
+
+  /* =====================================
+     計測開始処理
+  ===================================== */
 
   function handleSleepStart() {
     const clickedAt = new Date();
-    const latest = parseProfileSettings(getProfileSettingsSnapshot());
+
+    const latest = parseProfileSettings(
+      getProfileSettingsSnapshot(),
+    );
+
     const currentSettings = latest.settings;
+
     const currentSession =
       currentSettings &&
       currentSettings.effectiveFrom <= toGameWeek(clickedAt)
         ? findSessionForStart(
             {
-              startMinute: timeToMinute(currentSettings.startTime),
-              endMinute: timeToMinute(currentSettings.endTime),
+              startMinute: timeToMinute(
+                currentSettings.startTime,
+              ),
+              endMinute: timeToMinute(
+                currentSettings.endTime,
+              ),
             },
             clickedAt,
           )
         : null;
+
+    // テストモードでは開始時間の制限を無視する
     if (!TEST_MODE && !currentSession) return;
 
     setSleepStartedAt(clickedAt);
@@ -159,29 +260,41 @@ export function MeasureSleepToggle() {
     setResult(null);
   }
 
+  /* =====================================
+     計測終了・達成判定
+  ===================================== */
+
   function handleWake() {
-  if (!sleepStartedAt) return;
+    if (!sleepStartedAt) return;
 
-  const testResult =
-    process.env.NEXT_PUBLIC_MEASURE_TEST_RESULT;
+    const testResult =
+      process.env.NEXT_PUBLIC_MEASURE_TEST_RESULT;
 
-  if (
-    TEST_MODE &&
-    (testResult === "ACHIEVED" || testResult === "FAILED")
-  ) {
-    setResult(testResult);
-  } else {
-    setResult(
-      sleepSession &&
-        judgeMeasurement(sleepSession, new Date()) === "ACHIEVED"
-        ? "ACHIEVED"
-        : "FAILED",
-    );
+    // テストモードで達成・未達成を手動切り替え
+    if (
+      TEST_MODE &&
+      (testResult === "ACHIEVED" ||
+        testResult === "FAILED")
+    ) {
+      setResult(testResult);
+    } else {
+      // 通常の達成判定
+      setResult(
+        sleepSession &&
+          judgeMeasurement(sleepSession, new Date()) ===
+            "ACHIEVED"
+          ? "ACHIEVED"
+          : "FAILED",
+      );
+    }
+
+    setSleepStartedAt(null);
+    setSleepSession(null);
   }
 
-  setSleepStartedAt(null);
-  setSleepSession(null);
-}
+  /* =====================================
+     画面① おやすみ中
+  ===================================== */
 
   if (sleepStartedAt) {
     const elapsedSeconds = Math.max(
@@ -192,102 +305,473 @@ export function MeasureSleepToggle() {
           1000,
       ),
     );
+
     const hours = Math.floor(elapsedSeconds / 3600);
-    const minutes = Math.floor((elapsedSeconds % 3600) / 60);
+
+    const minutes = Math.floor(
+      (elapsedSeconds % 3600) / 60,
+    );
+
     const seconds = elapsedSeconds % 60;
 
     return (
-      <section aria-live="polite">
-        <h1>おやすみ中</h1>
-        <Image
-          src="/characters/亥_モウシンボア.png"
-          alt="眠っているモウシンボア"
-          width={320}
-          height={320}
-        />
-        <p>
-          継続時間: {String(hours).padStart(2, "0")}:
-          {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
-        </p>
-        <button type="button" onClick={handleWake}>
-          起きる
-        </button>
+      <section className={sleepStyles.sleepScreen}>
+
+        {/* 夜空の装飾 */}
+        <div
+          className={sleepStyles.nightSky}
+          aria-hidden="true"
+        >
+          <div className={sleepStyles.moon} />
+
+          <span className={sleepStyles.star}>✦</span>
+          <span className={sleepStyles.star}>✧</span>
+          <span className={sleepStyles.star}>✦</span>
+          <span className={sleepStyles.star}>✧</span>
+          <span className={sleepStyles.star}>✦</span>
+          <span className={sleepStyles.star}>✧</span>
+          <span className={sleepStyles.star}>✦</span>
+          <span className={sleepStyles.star}>✧</span>
+        </div>
+
+        {/* ヘッダー */}
+        <header className={sleepStyles.header}>
+          <p className={sleepStyles.subtitle}>
+            GOOD NIGHT
+          </p>
+
+          <h1 className={sleepStyles.heading}>
+            おやすみ中
+          </h1>
+
+          <div className={sleepStyles.recording}>
+            <span className={sleepStyles.recordingDot} />
+            計測中
+          </div>
+        </header>
+
+        {/* 眠っているモンスター */}
+        <div className={sleepStyles.monsterArea}>
+
+          <div
+            className={sleepStyles.zzz}
+            aria-hidden="true"
+          >
+            <span>Z</span>
+            <span>z</span>
+            <span>z</span>
+          </div>
+
+          <div
+            className={sleepStyles.monsterGlow}
+            aria-hidden="true"
+          />
+
+          <Image
+            src="/characters/亥_モウシンボア.png"
+            alt="眠っているモウシンボア"
+            width={320}
+            height={320}
+            unoptimized
+            className={sleepStyles.monsterImage}
+          />
+
+          <div
+            className={sleepStyles.monsterShadow}
+            aria-hidden="true"
+          />
+
+          <p className={sleepStyles.monsterName}>
+            モウシンボア
+          </p>
+
+        </div>
+
+        {/* 継続時間 */}
+        <section className={sleepStyles.timerArea}>
+          <h2 className={sleepStyles.timerLabel}>
+            継続時間
+          </h2>
+
+          <p
+            className={sleepStyles.timer}
+            role="timer"
+            aria-live="off"
+          >
+            {String(hours).padStart(2, "0")}:
+            {String(minutes).padStart(2, "0")}:
+            {String(seconds).padStart(2, "0")}
+          </p>
+
+          <p className={sleepStyles.message}>
+            モンスターもぐっすり眠っているよ
+          </p>
+        </section>
+
+        {/* 起きるボタン */}
+        <div className={sleepStyles.actionArea}>
+
+          <button
+            type="button"
+            onClick={handleWake}
+            className={sleepStyles.wakeButton}
+          >
+            <span
+              className={sleepStyles.sunIcon}
+              aria-hidden="true"
+            >
+              ☀
+            </span>
+
+            <span>起きる</span>
+          </button>
+
+          <p className={sleepStyles.notice}>
+            起きるボタンを押すと計測を終了します
+          </p>
+
+        </div>
+
+        {/* 計測中は下部ナビゲーションを表示しない */}
+
       </section>
     );
   }
+
+  /* =====================================
+     画面② 達成
+  ===================================== */
 
   if (result) {
     if (result === "ACHIEVED") {
       return (
-        <section
-          aria-live="polite"
-          className="mx-auto w-full max-w-md rounded-2xl border border-amber-300 bg-amber-50 p-8 text-center shadow-lg"
-        >
-          <p className="text-sm font-bold tracking-widest text-amber-700">
-            睡眠目標クリア
-          </p>
-          <h1 className="mt-2 animate-bounce text-4xl font-black text-amber-950 motion-reduce:animate-none">
-            達成！
-          </h1>
-          <p className="mt-3 text-lg font-semibold text-amber-900">
-            目標時間を守れたね！この調子！
-          </p>
-          <button
-            type="button"
-            onClick={() => setResult(null)}
-            className="mt-4 rounded-lg bg-amber-700 px-5 py-2 font-semibold text-white hover:bg-amber-800"
+        <>
+          <section
+            className={resultStyles.achievementScreen}
+            aria-live="polite"
           >
-            計測画面へ戻る
-          </button>
-        </section>
+
+            {/* 紙吹雪 */}
+            <div
+              className={resultStyles.confettiArea}
+              aria-hidden="true"
+            >
+              {Array.from({ length: 24 }, (_, index) => (
+                <span
+                  key={index}
+                  className={resultStyles.confetti}
+                  style={{
+                    left: `${(index * 37) % 100}%`,
+                    animationDelay:
+                      `${(index % 8) * 0.4}s`,
+                    animationDuration:
+                      `${3 + (index % 4)}s`,
+                    backgroundColor: [
+                      "#ffd447",
+                      "#8dd5b3",
+                      "#ef9db6",
+                      "#91b9ed",
+                      "#f3ad65",
+                    ][index % 5],
+                  }}
+                />
+              ))}
+            </div>
+
+            {/* 達成タイトル */}
+            <header className={resultStyles.header}>
+              <p className={resultStyles.subtitle}>
+                ★ MISSION CLEAR ★
+              </p>
+
+              <h1 className={resultStyles.achievementTitle}>
+                達成！
+              </h1>
+
+              <p className={resultStyles.clearLabel}>
+                睡眠目標クリア
+              </p>
+            </header>
+
+            {/* モンスター */}
+            <div className={resultStyles.monsterArea}>
+
+              {/* 背景の放射状の光 */}
+              <div
+                className={resultStyles.sunburst}
+                aria-hidden="true"
+              />
+
+              {/* 星の装飾 */}
+              <span
+                className={resultStyles.sparkleLeft}
+                aria-hidden="true"
+              >
+                ✦
+              </span>
+
+              <span
+                className={resultStyles.sparkleRight}
+                aria-hidden="true"
+              >
+                ✦
+              </span>
+
+              <Image
+                src="/characters/未_モコネム.png"
+                alt="モコネム"
+                width={1000}
+                height={800}
+                unoptimized
+                className={resultStyles.monsterImage}
+              />
+
+            </div>
+
+            {/* 達成メッセージ */}
+            <div className={resultStyles.messageCard}>
+              <h2 className={resultStyles.messageTitle}>
+                目標クリアおめでとう！
+              </h2>
+
+              <p className={resultStyles.message}>
+                目標時間を守れたね！
+                <br />
+                明日もこの調子で頑張ろう！
+              </p>
+            </div>
+
+            {/* 計測画面へ戻る */}
+            <div className={resultStyles.actionArea}>
+              <button
+                type="button"
+                onClick={() => setResult(null)}
+                className={resultStyles.returnButton}
+              >
+                計測画面へ戻る
+              </button>
+            </div>
+
+          </section>
+
+          {/* 共通下部ナビゲーション */}
+          <BottomNav />
+        </>
       );
     }
 
+    /* =====================================
+       画面③ 未達成
+       現時点では既存デザインを維持
+    ===================================== */
+
     return (
-      <section
-        aria-live="polite"
-        className="mx-auto w-full max-w-md rounded-2xl bg-[radial-gradient(circle,_#60a5fa_0%,_#1e3a8a_48%,_#0b1120_100%)] p-8 text-center text-white shadow-xl"
-      >
-        <p className="mb-3 text-xl font-bold">ざんねん、、、</p>
-        <h1 className="text-4xl font-black">未達成</h1>
-        <p className="mt-4 animate-pulse text-2xl font-bold motion-reduce:animate-none">
-          次、頑張ろう！
-        </p>
-        <button
-          type="button"
-          onClick={() => setResult(null)}
-          className="mt-6 rounded-lg border border-white/70 px-5 py-2 font-semibold hover:bg-white/10"
-        >
-          計測画面へ戻る
-        </button>
-      </section>
+      <>
+        <div className={styles.resultArea}>
+          <section
+            aria-live="polite"
+            className="mx-auto w-full max-w-md rounded-2xl bg-[radial-gradient(circle,_#60a5fa_0%,_#1e3a8a_48%,_#0b1120_100%)] p-8 text-center text-white shadow-xl"
+          >
+            <p className="mb-3 text-xl font-bold">
+              ざんねん、、、
+            </p>
+
+            <h1 className="text-4xl font-black">
+              未達成
+            </h1>
+
+            <p className="mt-4 animate-pulse text-2xl font-bold motion-reduce:animate-none">
+              次、頑張ろう！
+            </p>
+
+            <button
+              type="button"
+              onClick={() => setResult(null)}
+              className="mt-6 rounded-lg border border-white/70 px-5 py-2 font-semibold hover:bg-white/10"
+            >
+              計測画面へ戻る
+            </button>
+          </section>
+        </div>
+
+        {/* 共通下部ナビゲーション */}
+        <BottomNav />
+      </>
     );
   }
 
+  /* =====================================
+     画面④ 計測開始前
+  ===================================== */
+
+  // 目標時間帯の長さを表示用に計算
+  const durationMinutes = settings
+    ? (
+        timeToMinute(settings.endTime) -
+        timeToMinute(settings.startTime) +
+        1440
+      ) % 1440
+    : 0;
+
+  const targetHours = Math.floor(durationMinutes / 60);
+  const targetMinutes = durationMinutes % 60;
+
+  const canStart = TEST_MODE || Boolean(session);
+
   return (
-    <section>
-      <h1>計測</h1>
-      <p style={{ color: "red", fontWeight: "bold" }}>
-        TEST_MODE: {String(TEST_MODE)}
-      </p>
-      {error ? (
-        <p role="alert">{error}</p>
-      ) : !settings ? (
-        <p>プロフィールで目標時間帯を設定してください。</p>
-      ) : !settingsAreEffective ? (
-        <p>
-          目標時刻 {settings.startTime} は {settings.effectiveFrom} から有効です。
-        </p>
-      ) : (
-        <p>目標時刻: {settings.startTime}</p>
-      )}
-      <button
-        type="button"
-        onClick={handleSleepStart}
-        disabled={!TEST_MODE && !session}
-      >
-        眠る
-      </button>
-    </section>
+    <>
+      <section className={styles.readyScreen}>
+
+        {/* ヘッダー */}
+        <header className={styles.header}>
+          <Link
+            href="/home"
+            className={styles.backButton}
+            aria-label="ホームへ戻る"
+          >
+            ‹
+          </Link>
+
+          <h1 className={styles.heading}>
+            計測
+          </h1>
+        </header>
+
+        {/* テストモード有効時のみ表示 */}
+        {TEST_MODE && (
+          <p className={styles.testBadge}>
+            テストモード
+          </p>
+        )}
+
+        {/* 目標時間帯 */}
+        <section className={styles.targetCard}>
+          <h2 className={styles.targetLabel}>
+            目標時間帯
+          </h2>
+
+          {error ? (
+            <p role="alert" className={styles.error}>
+              {error}
+            </p>
+          ) : settings ? (
+            <>
+              <p className={styles.targetTime}>
+                {settings.startTime}
+                <span>〜</span>
+                {settings.endTime}
+              </p>
+
+              <p className={styles.targetDuration}>
+                目標時間：{targetHours}時間
+                {targetMinutes > 0
+                  ? `${targetMinutes}分`
+                  : ""}
+              </p>
+
+              {!settingsAreEffective && (
+                <p className={styles.effectiveDate}>
+                  {settings.effectiveFrom} から有効
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <p className={styles.targetTime}>
+                --:-- 〜 --:--
+              </p>
+
+              <p className={styles.targetDuration}>
+                目標時間帯が未設定です
+              </p>
+            </>
+          )}
+
+          {!settings && (
+            <Link
+              href="/profile"
+              className={styles.profileLink}
+            >
+              プロフィールで設定する ›
+            </Link>
+          )}
+        </section>
+
+        {/* 中央のモンスター */}
+        <div className={styles.monsterArea}>
+
+          <div
+            className={styles.sleepDecoration}
+            aria-hidden="true"
+          >
+            <span>Z</span>
+            <span>z</span>
+            <span>z</span>
+          </div>
+
+          <Image
+            src="/characters/未_モコネム.png"
+            alt="モコネム"
+            width={1000}
+            height={800}
+            unoptimized
+            priority
+            className={styles.monsterImage}
+          />
+
+          <p className={styles.monsterName}>
+            モコネム
+          </p>
+
+          {/* 吹き出し */}
+          <div className={styles.speechBubble}>
+            {canStart
+              ? "そろそろおやすみの時間だよ！"
+              : !settings
+                ? "目標時間帯を設定してね！"
+                : "おやすみの時間まで待ってね！"}
+          </div>
+
+        </div>
+
+        {/* 眠るボタン */}
+        <div className={styles.actionArea}>
+          <button
+            type="button"
+            onClick={handleSleepStart}
+            disabled={!canStart}
+            className={styles.sleepButton}
+          >
+            <span
+              className={styles.moonIcon}
+              aria-hidden="true"
+            >
+              ☾
+            </span>
+
+            <span>眠る</span>
+          </button>
+
+          <p className={styles.description}>
+            {TEST_MODE
+              ? "テストモードで計測できます"
+              : error
+                ? "プロフィール設定を確認してください"
+                : !settings
+                  ? "目標時間帯を設定してください"
+                  : !settingsAreEffective
+                    ? "設定の反映開始日までお待ちください"
+                    : !session
+                      ? "現在は計測開始可能時間外です"
+                      : "スマホを置いて、モンスターを育てよう！"}
+          </p>
+
+        </div>
+
+      </section>
+
+      {/* 共通下部ナビゲーション */}
+      <BottomNav />
+    </>
   );
 }

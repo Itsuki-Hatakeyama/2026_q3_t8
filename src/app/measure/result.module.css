@@ -1,0 +1,479 @@
+
+/* =====================================
+   達成画面
+===================================== */
+
+.achievementScreen {
+  --ink: #10283f;
+  --yellow: #ffd447;
+
+  position: relative;
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  padding: 32px 20px 28px;
+  gap: 22px;
+
+  overflow: hidden;
+  isolation: isolate;
+
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    #fff0b5,
+    #fff9ed 65%
+  );
+
+  color: var(--ink);
+}
+
+/* =====================================
+   達成タイトル
+===================================== */
+
+.header {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  gap: 12px;
+
+  text-align: center;
+}
+
+.subtitle {
+  margin: 0;
+
+  color: #a77a17;
+
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+}
+
+.achievementTitle {
+  margin: 10px 0;
+
+  color: var(--yellow);
+
+  font-size: clamp(56px, 17vw, 76px);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+
+  paint-order: stroke fill;
+  -webkit-text-stroke: 7px var(--ink);
+
+  text-shadow: 0 7px 0 var(--ink);
+
+  animation: titleAppear 0.65s
+    cubic-bezier(0.2, 1.5, 0.5, 1) both;
+}
+
+@keyframes titleAppear {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-8deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-3deg);
+  }
+}
+
+.clearLabel {
+  margin: 6px 0 0;
+
+  padding: 6px 18px;
+
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+
+  background: var(--yellow);
+
+  font-size: 15px;
+  font-weight: 900;
+}
+
+/* =====================================
+   モンスター
+===================================== */
+
+.monsterArea {
+  position: relative;
+
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 260px;
+
+  padding: 20px 0;
+
+  isolation: isolate;
+}
+
+/* 放射状の光 */
+
+.sunburst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+
+  width: 340px;
+  aspect-ratio: 1;
+
+  border-radius: 50%;
+
+  background: repeating-conic-gradient(
+    from 0deg,
+    #ffd44745 0deg 15deg,
+    transparent 15deg 30deg
+  );
+
+  mask-image: radial-gradient(
+    circle,
+    #000 15%,
+    transparent 70%
+  );
+
+  pointer-events: none;
+
+  animation: rotateLight 35s linear infinite;
+}
+
+@keyframes rotateLight {
+  from {
+    transform:
+      translate(-50%, -50%)
+      rotate(0deg);
+  }
+
+  to {
+    transform:
+      translate(-50%, -50%)
+      rotate(360deg);
+  }
+}
+
+.monsterImage {
+  position: relative;
+  z-index: 1;
+
+  display: block;
+
+  width: min(100%, 260px);
+  height: auto;
+
+  object-fit: contain;
+
+  filter: drop-shadow(0 8px 5px #10283f20);
+
+  animation: happyJump 2.2s ease-in-out infinite;
+}
+
+@keyframes happyJump {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  40% {
+    transform: translateY(-12px) rotate(-3deg);
+  }
+
+  65% {
+    transform: translateY(-5px) rotate(3deg);
+  }
+}
+
+/* 星の装飾 */
+
+.sparkleLeft,
+.sparkleRight {
+  position: absolute;
+  z-index: 2;
+
+  color: #e8b41e;
+
+  font-size: 38px;
+
+  text-shadow: 0 0 15px #ffd44780;
+
+  pointer-events: none;
+
+  animation: sparkle 2s ease-in-out infinite;
+}
+
+.sparkleLeft {
+  top: 20%;
+  left: 4%;
+}
+
+.sparkleRight {
+  right: 5%;
+  bottom: 18%;
+
+  font-size: 48px;
+
+  animation-delay: 0.6s;
+}
+
+@keyframes sparkle {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.8);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+/* =====================================
+   紙吹雪
+===================================== */
+
+.confettiArea {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti {
+  position: absolute;
+  top: 0;
+
+  width: 8px;
+  height: 14px;
+
+  border-radius: 2px;
+
+  opacity: 0;
+
+  animation-name: confettiFall;
+  animation-timing-function: linear;
+  animation-iteration-count: 2;
+}
+
+@keyframes confettiFall {
+  0% {
+    opacity: 0;
+    transform: translateY(-30px) rotate(0deg);
+  }
+
+  15% {
+    opacity: 0.9;
+  }
+
+  85% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    transform:
+      translateY(850px)
+      translateX(30px)
+      rotate(540deg);
+  }
+}
+
+/* =====================================
+   メッセージカード
+===================================== */
+
+.messageCard {
+  position: relative;
+  z-index: 3;
+
+  width: 100%;
+  padding: 22px 12px;
+
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+
+  background: #fffdf8;
+
+  box-shadow: 0 5px 0 #10283f18;
+
+  text-align: center;
+}
+
+.messageTitle {
+  margin: 0 0 12px;
+
+  color: var(--ink);
+
+  font-size: 21px;
+  font-weight: 900;
+}
+
+.message {
+  margin: 0;
+
+  color: #536574;
+
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.9;
+}
+
+/* =====================================
+   戻るボタン
+===================================== */
+
+.actionArea {
+  position: relative;
+  z-index: 3;
+
+  display: flex;
+  justify-content: center;
+
+  width: 100%;
+
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.returnButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 65px;
+  padding: 12px 15px;
+
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+
+  background: linear-gradient(
+    180deg,
+    #ffe875,
+    #ffd329
+  );
+
+  color: var(--ink);
+
+  font-size: 20px;
+  font-weight: 900;
+
+  box-shadow:
+    inset 0 4px 0 #fff3a5,
+    inset 0 -6px 0 #eca419,
+    0 5px 0 #10283f30;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease;
+}
+
+.returnButton:hover {
+  filter: brightness(1.05);
+  transform: translateY(-2px);
+}
+
+.returnButton:active {
+  transform: translateY(3px);
+
+  box-shadow:
+    inset 0 3px 0 #fff3a5,
+    inset 0 -3px 0 #eca419;
+}
+
+.returnButton:focus-visible {
+  outline: 3px solid #476fb4;
+  outline-offset: 4px;
+}
+
+/* =====================================
+   小型スマートフォン対応
+===================================== */
+
+@media (max-width: 359px) {
+  .achievementScreen {
+    padding: 24px 14px 22px;
+    gap: 18px;
+  }
+
+  .achievementTitle {
+    font-size: 56px;
+    -webkit-text-stroke-width: 5px;
+  }
+
+  .subtitle {
+    font-size: 10px;
+  }
+
+  .monsterArea {
+    min-height: 210px;
+  }
+
+  .monsterImage {
+    width: min(100%, 205px);
+  }
+
+  .messageTitle {
+    font-size: 18px;
+  }
+
+  .message {
+    font-size: 13px;
+  }
+
+  .returnButton {
+    min-height: 55px;
+    font-size: 17px;
+  }
+}
+
+/* =====================================
+   アニメーション軽減設定
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .achievementTitle,
+  .sunburst,
+  .monsterImage,
+  .sparkleLeft,
+  .sparkleRight,
+  .confetti {
+    animation: none;
+  }
+
+  .sunburst {
+    transform: translate(-50%, -50%);
+  }
+
+  .confettiArea {
+    display: none;
+  }
+
+  .returnButton {
+    transition: none;
+  }
+
+  .returnButton:hover,
+  .returnButton:active {
+    transform: none;
+  }
+}
