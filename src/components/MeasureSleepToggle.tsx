@@ -160,15 +160,28 @@ export function MeasureSleepToggle() {
   }
 
   function handleWake() {
-    if (!sleepStartedAt) return;
+  if (!sleepStartedAt) return;
+
+  const testResult =
+    process.env.NEXT_PUBLIC_MEASURE_TEST_RESULT;
+
+  if (
+    TEST_MODE &&
+    (testResult === "ACHIEVED" || testResult === "FAILED")
+  ) {
+    setResult(testResult);
+  } else {
     setResult(
-      sleepSession && judgeMeasurement(sleepSession, new Date()) === "ACHIEVED"
+      sleepSession &&
+        judgeMeasurement(sleepSession, new Date()) === "ACHIEVED"
         ? "ACHIEVED"
         : "FAILED",
     );
-    setSleepStartedAt(null);
-    setSleepSession(null);
   }
+
+  setSleepStartedAt(null);
+  setSleepSession(null);
+}
 
   if (sleepStartedAt) {
     const elapsedSeconds = Math.max(
