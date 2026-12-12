@@ -5,7 +5,7 @@ const MENU = [
   { label: "ホーム", icon: "⌂", href: "/home" },
   { label: "バトル", icon: "⚔", href: "/battle" },
   { label: "ガチャ", icon: "🎁", href: "/gacha" },
-  { label: "モンスター", icon: "🐉", href: null },
+  { label: "モンスター", icon: "🐉", href: "/monsters" },
   { label: "プロフィール", icon: "👤", href: "/profile" },
 ];
 
