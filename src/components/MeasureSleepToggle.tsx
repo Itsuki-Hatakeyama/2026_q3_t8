@@ -17,6 +17,7 @@ import { BottomNav } from "@/components/BottomNav";
 import styles from "@/app/measure/measure.module.css";
 import sleepStyles from "@/app/measure/sleeping.module.css";
 import resultStyles from "@/app/measure/result.module.css";
+import failedStyles from "@/app/measure/failed.module.css";
 
 /* =====================================
    定数・テストモード
@@ -442,157 +443,218 @@ export function MeasureSleepToggle() {
      画面② 達成
   ===================================== */
 
-  if (result) {
-    if (result === "ACHIEVED") {
-      return (
-        <>
-          <section
-            className={resultStyles.achievementScreen}
-            aria-live="polite"
-          >
+  if (result === "ACHIEVED") {
+    return (
+      <>
+        <section
+          className={resultStyles.achievementScreen}
+          aria-live="polite"
+        >
 
-            {/* 紙吹雪 */}
+          {/* 紙吹雪 */}
+          <div
+            className={resultStyles.confettiArea}
+            aria-hidden="true"
+          >
+            {Array.from({ length: 24 }, (_, index) => (
+              <span
+                key={index}
+                className={resultStyles.confetti}
+                style={{
+                  left: `${(index * 37) % 100}%`,
+                  animationDelay:
+                    `${(index % 8) * 0.4}s`,
+                  animationDuration:
+                    `${3 + (index % 4)}s`,
+                  backgroundColor: [
+                    "#ffd447",
+                    "#8dd5b3",
+                    "#ef9db6",
+                    "#91b9ed",
+                    "#f3ad65",
+                  ][index % 5],
+                }}
+              />
+            ))}
+          </div>
+
+          {/* 達成タイトル */}
+          <header className={resultStyles.header}>
+            <p className={resultStyles.subtitle}>
+              ★ MISSION CLEAR ★
+            </p>
+
+            <h1 className={resultStyles.achievementTitle}>
+              達成！
+            </h1>
+
+            <p className={resultStyles.clearLabel}>
+              睡眠目標クリア
+            </p>
+          </header>
+
+          {/* モンスター */}
+          <div className={resultStyles.monsterArea}>
+
             <div
-              className={resultStyles.confettiArea}
+              className={resultStyles.sunburst}
+              aria-hidden="true"
+            />
+
+            <span
+              className={resultStyles.sparkleLeft}
               aria-hidden="true"
             >
-              {Array.from({ length: 24 }, (_, index) => (
+              ✦
+            </span>
+
+            <span
+              className={resultStyles.sparkleRight}
+              aria-hidden="true"
+            >
+              ✦
+            </span>
+
+            <Image
+              src="/characters/未_モコネム.png"
+              alt="モコネム"
+              width={1000}
+              height={800}
+              unoptimized
+              className={resultStyles.monsterImage}
+            />
+
+          </div>
+
+          {/* 達成メッセージ */}
+          <div className={resultStyles.messageCard}>
+            <h2 className={resultStyles.messageTitle}>
+              目標クリアおめでとう！
+            </h2>
+
+            <p className={resultStyles.message}>
+              目標時間を守れたね！
+              <br />
+              明日もこの調子で頑張ろう！
+            </p>
+          </div>
+
+          {/* 計測画面へ戻る */}
+          <div className={resultStyles.actionArea}>
+            <button
+              type="button"
+              onClick={() => setResult(null)}
+              className={resultStyles.returnButton}
+            >
+              計測画面へ戻る
+            </button>
+          </div>
+
+        </section>
+
+        <BottomNav />
+      </>
+    );
+  }
+
+  /* =====================================
+     画面③ 未達成
+  ===================================== */
+
+  if (result === "FAILED") {
+    return (
+      <>
+        <section
+          className={failedStyles.failedScreen}
+          aria-live="polite"
+        >
+
+          {/* 未達成タイトル */}
+          <header className={failedStyles.header}>
+            <p className={failedStyles.subtitle}>
+              TRY AGAIN
+            </p>
+
+            <h1 className={failedStyles.failedTitle}>
+              未達成
+            </h1>
+
+            <p className={failedStyles.failedLabel}>
+              睡眠目標 未クリア
+            </p>
+          </header>
+
+          {/* モンスター */}
+          <div className={failedStyles.monsterArea}>
+
+            {/* 背景の光 */}
+            <div
+              className={failedStyles.monsterGlow}
+              aria-hidden="true"
+            />
+
+            {/* 雨雲 */}
+            <div
+              className={failedStyles.cloud}
+              aria-hidden="true"
+            />
+
+            {/* 雨のアニメーション */}
+            <div
+              className={failedStyles.rainArea}
+              aria-hidden="true"
+            >
+              {Array.from({ length: 18 }, (_, index) => (
                 <span
                   key={index}
-                  className={resultStyles.confetti}
+                  className={failedStyles.rainDrop}
                   style={{
-                    left: `${(index * 37) % 100}%`,
+                    left: `${(index * 29) % 100}%`,
                     animationDelay:
-                      `${(index % 8) * 0.4}s`,
+                      `${(index % 9) * 0.25}s`,
                     animationDuration:
-                      `${3 + (index % 4)}s`,
-                    backgroundColor: [
-                      "#ffd447",
-                      "#8dd5b3",
-                      "#ef9db6",
-                      "#91b9ed",
-                      "#f3ad65",
-                    ][index % 5],
+                      `${1.5 + (index % 4) * 0.4}s`,
                   }}
                 />
               ))}
             </div>
 
-            {/* 達成タイトル */}
-            <header className={resultStyles.header}>
-              <p className={resultStyles.subtitle}>
-                ★ MISSION CLEAR ★
-              </p>
+            <Image
+              src="/characters/未_モコネム.png"
+              alt="モコネム"
+              width={1000}
+              height={800}
+              unoptimized
+              className={failedStyles.monsterImage}
+            />
 
-              <h1 className={resultStyles.achievementTitle}>
-                達成！
-              </h1>
+          </div>
 
-              <p className={resultStyles.clearLabel}>
-                睡眠目標クリア
-              </p>
-            </header>
-
-            {/* モンスター */}
-            <div className={resultStyles.monsterArea}>
-
-              {/* 背景の放射状の光 */}
-              <div
-                className={resultStyles.sunburst}
-                aria-hidden="true"
-              />
-
-              {/* 星の装飾 */}
-              <span
-                className={resultStyles.sparkleLeft}
-                aria-hidden="true"
-              >
-                ✦
-              </span>
-
-              <span
-                className={resultStyles.sparkleRight}
-                aria-hidden="true"
-              >
-                ✦
-              </span>
-
-              <Image
-                src="/characters/未_モコネム.png"
-                alt="モコネム"
-                width={1000}
-                height={800}
-                unoptimized
-                className={resultStyles.monsterImage}
-              />
-
-            </div>
-
-            {/* 達成メッセージ */}
-            <div className={resultStyles.messageCard}>
-              <h2 className={resultStyles.messageTitle}>
-                目標クリアおめでとう！
-              </h2>
-
-              <p className={resultStyles.message}>
-                目標時間を守れたね！
-                <br />
-                明日もこの調子で頑張ろう！
-              </p>
-            </div>
-
-            {/* 計測画面へ戻る */}
-            <div className={resultStyles.actionArea}>
-              <button
-                type="button"
-                onClick={() => setResult(null)}
-                className={resultStyles.returnButton}
-              >
-                計測画面へ戻る
-              </button>
-            </div>
-
-          </section>
-
-          {/* 共通下部ナビゲーション */}
-          <BottomNav />
-        </>
-      );
-    }
-
-    /* =====================================
-       画面③ 未達成
-       現時点では既存デザインを維持
-    ===================================== */
-
-    return (
-      <>
-        <div className={styles.resultArea}>
-          <section
-            aria-live="polite"
-            className="mx-auto w-full max-w-md rounded-2xl bg-[radial-gradient(circle,_#60a5fa_0%,_#1e3a8a_48%,_#0b1120_100%)] p-8 text-center text-white shadow-xl"
-          >
-            <p className="mb-3 text-xl font-bold">
-              ざんねん、、、
-            </p>
-
-            <h1 className="text-4xl font-black">
-              未達成
-            </h1>
-
-            <p className="mt-4 animate-pulse text-2xl font-bold motion-reduce:animate-none">
+          {/* 励ましのメッセージ */}
+          <div className={failedStyles.messageCard}>
+            <h2 className={failedStyles.messageTitle}>
               次、頑張ろう！
-            </p>
+            </h2>
 
+            <p className={failedStyles.message}>
+              今回は目標に届かなかったね。
+              <br />
+              また次の目標に挑戦しよう！
+            </p>
+          </div>
+
+          {/* 計測画面へ戻る */}
+          <div className={failedStyles.actionArea}>
             <button
               type="button"
               onClick={() => setResult(null)}
-              className="mt-6 rounded-lg border border-white/70 px-5 py-2 font-semibold hover:bg-white/10"
+              className={failedStyles.returnButton}
             >
               計測画面へ戻る
             </button>
-          </section>
-        </div>
+          </div>
+
+        </section>
 
         {/* 共通下部ナビゲーション */}
         <BottomNav />
@@ -604,7 +666,6 @@ export function MeasureSleepToggle() {
      画面④ 計測開始前
   ===================================== */
 
-  // 目標時間帯の長さを表示用に計算
   const durationMinutes = settings
     ? (
         timeToMinute(settings.endTime) -

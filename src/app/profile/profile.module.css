@@ -1,0 +1,528 @@
+
+/* =====================================
+   プロフィール画面
+===================================== */
+
+.screen {
+  --ink: #10283f;
+  --yellow: #ffd447;
+  --mint: #c8edda;
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  width: 100%;
+  background: #fff9ed;
+  color: var(--ink);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  width: 100%;
+  padding: 22px 18px 24px;
+  gap: 20px;
+}
+
+/* =====================================
+   ヘッダー
+===================================== */
+
+.header {
+  width: 100%;
+  padding: 6px 0;
+  text-align: center;
+}
+
+.heading {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 900;
+}
+
+/* =====================================
+   プロフィールアイコン
+===================================== */
+
+.profileSummary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  gap: 10px;
+  padding: 5px 0 8px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+
+  width: 94px;
+  height: 94px;
+
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+
+  background: var(--mint);
+
+  box-shadow:
+    inset 0 4px 0 #ffffff65,
+    0 4px 0 #10283f20;
+}
+
+.avatarIcon {
+  width: 48px;
+  height: 48px;
+  color: var(--ink);
+}
+
+.username {
+  max-width: 100%;
+  margin: 2px 0 0;
+
+  font-size: 24px;
+  font-weight: 900;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.rankCaption {
+  margin: 0;
+  color: #536574;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rankBadge {
+  padding: 5px 20px;
+
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+
+  background: var(--yellow);
+  box-shadow: 0 3px 0 #10283f18;
+
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.rankNote {
+  max-width: 290px;
+  margin: 4px 0 0;
+
+  color: #65717d;
+
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* =====================================
+   フォーム
+===================================== */
+
+.form {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  gap: 18px;
+}
+
+/* 共通カード */
+
+.card {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  gap: 15px;
+  padding: 18px 15px;
+
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+
+  background: #fffdf8;
+
+  box-shadow: 0 4px 0 #10283f18;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cardIcon {
+  display: grid;
+  place-items: center;
+
+  width: 34px;
+  height: 34px;
+
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+
+  background: var(--mint);
+  color: var(--ink);
+
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.cardTitle {
+  margin: 0;
+
+  font-size: 17px;
+  font-weight: 900;
+}
+
+/* =====================================
+   入力欄
+===================================== */
+
+.field {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  gap: 7px;
+}
+
+.fieldLabel {
+  color: var(--ink);
+
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.fieldInput {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+
+  padding: 10px 12px;
+
+  border: 2px solid #a8b4bb;
+  border-radius: 12px;
+
+  background: #ffffff;
+  color: var(--ink);
+
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+
+  outline: none;
+
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.fieldInput::placeholder {
+  color: #8b949e;
+  font-weight: 500;
+}
+
+.fieldInput:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px #ffd44780;
+}
+
+/* =====================================
+   目標時間帯
+===================================== */
+
+.timeGrid {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr);
+
+  gap: 12px;
+}
+
+.timeInput {
+  min-height: 56px;
+  padding-inline: 8px;
+
+  font-size: 21px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+
+  color-scheme: light;
+}
+
+/* 説明文 */
+
+.description {
+  margin: 0;
+
+  color: #536574;
+
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+/* 目標時間のリアルタイム表示 */
+
+.durationCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+  padding: 12px 14px;
+
+  border: 1.5px solid var(--ink);
+  border-radius: 13px;
+
+  background: var(--mint);
+}
+
+.durationLabel {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.durationValue {
+  font-size: 24px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.durationWarning {
+  margin: -4px 0 0;
+
+  color: #a44432;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* =====================================
+   保存済み設定
+===================================== */
+
+.savedInfo {
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+  padding: 12px 14px;
+
+  border: 1px solid #dbd4c5;
+  border-radius: 12px;
+
+  background: #f6f1e5;
+}
+
+.savedLabel {
+  margin: 0;
+
+  color: #65717d;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.savedDate {
+  margin: 0;
+
+  color: var(--ink);
+
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.notice {
+  margin: 0;
+
+  color: #65717d;
+
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+/* =====================================
+   保存ボタン
+===================================== */
+
+.saveButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 65px;
+  padding: 12px 20px;
+
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+
+  background: linear-gradient(
+    180deg,
+    #ffe875,
+    #ffd329
+  );
+
+  color: var(--ink);
+
+  font-size: 21px;
+  font-weight: 900;
+
+  box-shadow:
+    inset 0 4px 0 #fff3a5,
+    inset 0 -6px 0 #eca419,
+    0 5px 0 #10283f30;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease;
+}
+
+.saveButton:hover {
+  filter: brightness(1.05);
+  transform: translateY(-2px);
+}
+
+.saveButton:active {
+  transform: translateY(3px);
+
+  box-shadow:
+    inset 0 3px 0 #fff3a5,
+    inset 0 -3px 0 #eca419;
+}
+
+.saveButton:focus-visible {
+  outline: 3px solid #476fb4;
+  outline-offset: 4px;
+}
+
+/* =====================================
+   保存結果・エラー
+===================================== */
+
+.successMessage {
+  margin: 0;
+  padding: 12px 14px;
+
+  border: 1.5px solid #73a88b;
+  border-radius: 12px;
+
+  background: #e1f5e8;
+  color: #236442;
+
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.errorMessage {
+  margin: 0;
+  padding: 12px 14px;
+
+  border: 1.5px solid #dc9e94;
+  border-radius: 12px;
+
+  background: #fff0ed;
+  color: #a44432;
+
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.storageNote {
+  margin: 0;
+  padding: 2px 6px;
+
+  color: #65717d;
+
+  font-size: 11px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+/* =====================================
+   小型スマートフォン対応
+===================================== */
+
+@media (max-width: 359px) {
+  .content {
+    padding: 18px 12px 22px;
+    gap: 16px;
+  }
+
+  .heading {
+    font-size: 25px;
+  }
+
+  .avatar {
+    width: 78px;
+    height: 78px;
+  }
+
+  .avatarIcon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .username {
+    font-size: 21px;
+  }
+
+  .card {
+    padding: 15px 12px;
+  }
+
+  .cardTitle {
+    font-size: 16px;
+  }
+
+  .timeGrid {
+    gap: 8px;
+  }
+
+  .timeInput {
+    font-size: 17px;
+    padding-inline: 5px;
+  }
+
+  .durationValue {
+    font-size: 20px;
+  }
+
+  .saveButton {
+    min-height: 56px;
+    font-size: 18px;
+  }
+}
+
+/* アニメーション軽減設定 */
+
+@media (prefers-reduced-motion: reduce) {
+  .saveButton,
+  .fieldInput {
+    transition: none;
+  }
+
+  .saveButton:hover,
+  .saveButton:active {
+    transform: none;
+  }
+}
