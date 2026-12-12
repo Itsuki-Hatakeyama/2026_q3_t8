@@ -14,6 +14,9 @@ import { toGameWeek } from "@/lib/game/gameTime";
 const PROFILE_SETTINGS_KEY = "dopagaki:profile-settings";
 const PROFILE_SETTINGS_UPDATE_EVENT = "dopagaki:profile-settings-update";
 const STORAGE_READ_ERROR = "!storage-read-error!";
+const TEST_MODE =
+  process.env.NODE_ENV === "development" &&
+  process.env.NEXT_PUBLIC_MEASURE_TEST_MODE === "true";
 
 type ProfileSettings = {
   startTime: string;
@@ -149,7 +152,7 @@ export function MeasureSleepToggle() {
             clickedAt,
           )
         : null;
-    if (!currentSession) return;
+    if (!TEST_MODE && !currentSession) return;
 
     setSleepStartedAt(clickedAt);
     setSleepSession(currentSession);
@@ -157,15 +160,28 @@ export function MeasureSleepToggle() {
   }
 
   function handleWake() {
-    if (!sleepStartedAt) return;
+  if (!sleepStartedAt) return;
+
+  const testResult =
+    process.env.NEXT_PUBLIC_MEASURE_TEST_RESULT;
+
+  if (
+    TEST_MODE &&
+    (testResult === "ACHIEVED" || testResult === "FAILED")
+  ) {
+    setResult(testResult);
+  } else {
     setResult(
-      sleepSession && judgeMeasurement(sleepSession, new Date()) === "ACHIEVED"
+      sleepSession &&
+        judgeMeasurement(sleepSession, new Date()) === "ACHIEVED"
         ? "ACHIEVED"
         : "FAILED",
     );
-    setSleepStartedAt(null);
-    setSleepSession(null);
   }
+
+  setSleepStartedAt(null);
+  setSleepSession(null);
+}
 
   if (sleepStartedAt) {
     const elapsedSeconds = Math.max(
@@ -251,6 +267,9 @@ export function MeasureSleepToggle() {
   return (
     <section>
       <h1>計測</h1>
+      <p style={{ color: "red", fontWeight: "bold" }}>
+        TEST_MODE: {String(TEST_MODE)}
+      </p>
       {error ? (
         <p role="alert">{error}</p>
       ) : !settings ? (
@@ -265,7 +284,7 @@ export function MeasureSleepToggle() {
       <button
         type="button"
         onClick={handleSleepStart}
-        disabled={!session}
+        disabled={!TEST_MODE && !session}
       >
         眠る
       </button>
