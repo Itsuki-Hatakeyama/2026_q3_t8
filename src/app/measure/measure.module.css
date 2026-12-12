@@ -1,0 +1,492 @@
+
+/* =====================================
+   計測画面 共通設定
+===================================== */
+
+.page {
+  --ink: #10283f;
+  --yellow: #ffd447;
+  --mint: #c8edda;
+
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  width: 100%;
+
+  background: #fff9ed;
+  color: var(--ink);
+}
+
+.readyScreen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  padding: 18px 20px 22px;
+  gap: 18px;
+}
+
+/* =====================================
+   ヘッダー
+===================================== */
+
+.header {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 48px;
+}
+
+.heading {
+  margin: 0;
+
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.backButton {
+  position: absolute;
+  left: 0;
+
+  display: grid;
+  place-items: center;
+
+  width: 44px;
+  height: 44px;
+  padding-bottom: 4px;
+
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+
+  background: #fffdf8;
+  color: var(--ink);
+
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1;
+
+  text-decoration: none;
+
+  box-shadow: 0 3px 0 #10283f25;
+}
+
+/* =====================================
+   テストモード
+===================================== */
+
+.testBadge {
+  margin: 0;
+  padding: 4px 12px;
+
+  border: 1px dashed #a26b15;
+  border-radius: 6px;
+
+  background: #fff0b5;
+  color: #805315;
+
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* =====================================
+   目標時間帯
+===================================== */
+
+.targetCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  gap: 8px;
+  padding: 18px 12px;
+
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+
+  background: #fffdf8;
+
+  box-shadow: 0 4px 0 #10283f18;
+
+  text-align: center;
+}
+
+.targetLabel {
+  margin: 0;
+
+  color: var(--ink);
+
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.targetTime {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+  margin: 0;
+
+  color: var(--ink);
+
+  font-size: 32px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.targetTime span {
+  font-size: 22px;
+}
+
+.targetDuration {
+  margin: 0;
+
+  color: #536574;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.effectiveDate {
+  margin: 4px 0 0;
+
+  color: #946313;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.error {
+  color: #b42318;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.profileLink {
+  margin-top: 5px;
+
+  color: var(--ink);
+
+  font-size: 13px;
+  font-weight: 800;
+
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* =====================================
+   中央のモンスター
+===================================== */
+
+.monsterArea {
+  position: relative;
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 230px;
+
+  padding: 18px 0 8px;
+}
+
+.monsterImage {
+  display: block;
+
+  width: min(100%, 220px);
+  height: auto;
+
+  object-fit: contain;
+
+  filter: drop-shadow(0 6px 3px #10283f18);
+
+  animation: floating 3s ease-in-out infinite;
+}
+
+@keyframes floating {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.monsterName {
+  margin: 8px 0 0;
+
+  font-size: 24px;
+  font-weight: 900;
+}
+
+/* Zzzの装飾 */
+
+.sleepDecoration {
+  position: absolute;
+  top: 0;
+  right: 12%;
+  z-index: 1;
+
+  display: flex;
+  align-items: flex-start;
+
+  gap: 3px;
+
+  color: #536b87;
+
+  font-weight: 900;
+
+  transform: rotate(-12deg);
+
+  pointer-events: none;
+}
+
+.sleepDecoration span:nth-child(1) {
+  margin-top: 20px;
+  font-size: 34px;
+}
+
+.sleepDecoration span:nth-child(2) {
+  margin-top: 8px;
+  font-size: 24px;
+}
+
+.sleepDecoration span:nth-child(3) {
+  font-size: 17px;
+}
+
+/* =====================================
+   吹き出し
+===================================== */
+
+.speechBubble {
+  position: relative;
+
+  margin-top: 18px;
+  padding: 12px 16px;
+
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+
+  background: #fffdf8;
+
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.speechBubble::before {
+  content: "";
+
+  position: absolute;
+  top: -7px;
+  left: calc(50% - 6px);
+
+  width: 12px;
+  height: 12px;
+
+  border-top: 2px solid var(--ink);
+  border-left: 2px solid var(--ink);
+
+  background: #fffdf8;
+
+  transform: rotate(45deg);
+}
+
+/* =====================================
+   眠るボタン
+===================================== */
+
+.actionArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  gap: 16px;
+  padding: 6px 0 4px;
+}
+
+.sleepButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  width: 135px;
+  height: 135px;
+  gap: 2px;
+
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+
+  background: linear-gradient(
+    180deg,
+    #ffe875,
+    #ffd329
+  );
+
+  color: var(--ink);
+
+  font-size: 32px;
+  font-weight: 900;
+
+  box-shadow:
+    inset 0 5px 0 #fff3a5,
+    inset 0 -8px 0 #eca419,
+    0 5px 0 #10283f30;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.moonIcon {
+  font-size: 36px;
+  line-height: 1;
+}
+
+.sleepButton:not(:disabled):hover {
+  filter: brightness(1.05);
+  transform: translateY(-2px);
+}
+
+.sleepButton:not(:disabled):active {
+  transform: translateY(3px);
+
+  box-shadow:
+    inset 0 3px 0 #fff3a5,
+    inset 0 -4px 0 #eca419;
+}
+
+/* 計測開始条件を満たしていない場合 */
+
+.sleepButton:disabled {
+  border-color: #92999f;
+
+  background: #dedede;
+  color: #737b83;
+
+  box-shadow:
+    inset 0 5px 0 #eeeeee,
+    inset 0 -8px 0 #c4c4c4,
+    0 5px 0 #10283f15;
+
+  cursor: not-allowed;
+}
+
+.description {
+  margin: 0;
+
+  color: #536574;
+
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* =====================================
+   おやすみ中・結果画面
+   現時点では余白のみ調整
+===================================== */
+
+.sleepingContent {
+  flex: 1;
+  width: 100%;
+  padding: 20px;
+}
+
+.resultArea {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+
+  width: 100%;
+  padding: 20px;
+}
+
+/* =====================================
+   キーボード操作
+===================================== */
+
+.backButton:focus-visible,
+.sleepButton:focus-visible,
+.profileLink:focus-visible {
+  outline: 3px solid #476fb4;
+  outline-offset: 3px;
+}
+
+/* =====================================
+   小型スマートフォン対応
+===================================== */
+
+@media (max-width: 359px) {
+  .readyScreen {
+    padding-inline: 14px;
+    gap: 15px;
+  }
+
+  .targetTime {
+    font-size: 27px;
+    gap: 6px;
+  }
+
+  .monsterImage {
+    width: min(100%, 185px);
+  }
+
+  .monsterArea {
+    min-height: 200px;
+  }
+
+  .sleepButton {
+    width: 115px;
+    height: 115px;
+    font-size: 28px;
+  }
+
+  .moonIcon {
+    font-size: 30px;
+  }
+
+  .speechBubble {
+    font-size: 12px;
+  }
+}
+
+/* アニメーション軽減設定 */
+
+@media (prefers-reduced-motion: reduce) {
+  .monsterImage {
+    animation: none;
+  }
+
+  .sleepButton {
+    transition: none;
+  }
+
+  .sleepButton:not(:disabled):hover,
+  .sleepButton:not(:disabled):active {
+    transform: none;
+  }
+}

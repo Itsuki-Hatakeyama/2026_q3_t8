@@ -1,0 +1,441 @@
+
+/* =====================================
+   未達成画面
+===================================== */
+
+.failedScreen {
+  --ink: #10283f;
+  --yellow: #ffd447;
+
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  padding: 32px 20px 28px;
+  gap: 22px;
+
+  overflow: hidden;
+  isolation: isolate;
+
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    #c9d9ed,
+    #eaf0f8 70%
+  );
+
+  color: var(--ink);
+}
+
+/* =====================================
+   未達成タイトル
+===================================== */
+
+.header {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  gap: 12px;
+
+  text-align: center;
+}
+
+.subtitle {
+  margin: 0;
+
+  color: #637e9e;
+
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+}
+
+.failedTitle {
+  margin: 10px 0;
+
+  color: #b5cce7;
+
+  font-size: clamp(52px, 16vw, 70px);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+
+  paint-order: stroke fill;
+  -webkit-text-stroke: 6px var(--ink);
+
+  text-shadow: 0 5px 0 var(--ink);
+
+  animation: titleAppear 0.7s ease-out both;
+}
+
+@keyframes titleAppear {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.failedLabel {
+  margin: 6px 0 0;
+  padding: 6px 18px;
+
+  border: 2px solid #637e9e;
+  border-radius: 999px;
+
+  background: #d6e2ef;
+  color: #39536f;
+
+  font-size: 14px;
+  font-weight: 900;
+}
+
+/* =====================================
+   モンスター
+===================================== */
+
+.monsterArea {
+  position: relative;
+
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 260px;
+
+  padding: 65px 0 20px;
+
+  isolation: isolate;
+}
+
+.monsterGlow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+
+  width: 300px;
+  max-width: 100%;
+  aspect-ratio: 1;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    #91aecd55,
+    transparent 70%
+  );
+
+  transform: translate(-50%, -50%);
+}
+
+.monsterImage {
+  position: relative;
+  z-index: 1;
+
+  display: block;
+
+  width: min(100%, 250px);
+  height: auto;
+
+  object-fit: contain;
+
+  filter: saturate(0.8)
+    drop-shadow(0 7px 5px #10283f25);
+
+  animation: sadMotion 4s ease-in-out infinite;
+}
+
+@keyframes sadMotion {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+
+  50% {
+    transform: translateY(4px) rotate(2deg);
+  }
+}
+
+/* =====================================
+   雨雲
+===================================== */
+
+.cloud {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 2;
+
+  width: 115px;
+  height: 37px;
+
+  border-radius: 999px;
+
+  background: #8ea3be;
+
+  transform: translateX(-50%);
+
+  pointer-events: none;
+}
+
+.cloud::before,
+.cloud::after {
+  content: "";
+
+  position: absolute;
+
+  border-radius: 50%;
+  background: inherit;
+}
+
+.cloud::before {
+  top: -22px;
+  left: 17px;
+
+  width: 52px;
+  height: 52px;
+}
+
+.cloud::after {
+  top: -15px;
+  right: 13px;
+
+  width: 45px;
+  height: 45px;
+}
+
+/* =====================================
+   雨のアニメーション
+===================================== */
+
+.rainArea {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rainDrop {
+  position: absolute;
+  top: -20px;
+
+  width: 3px;
+  height: 15px;
+
+  border-radius: 999px;
+
+  background: #8ba9cd;
+  opacity: 0;
+
+  animation-name: rainFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes rainFall {
+  0% {
+    opacity: 0;
+    transform: translate(0, -20px) rotate(12deg);
+  }
+
+  20% {
+    opacity: 0.65;
+  }
+
+  80% {
+    opacity: 0.65;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-45px, 340px) rotate(12deg);
+  }
+}
+
+/* =====================================
+   メッセージカード
+===================================== */
+
+.messageCard {
+  position: relative;
+  z-index: 3;
+
+  width: 100%;
+  padding: 22px 12px;
+
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+
+  background: #fffdf8;
+
+  box-shadow: 0 5px 0 #10283f18;
+
+  text-align: center;
+}
+
+.messageTitle {
+  margin: 0 0 12px;
+
+  color: var(--ink);
+
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.message {
+  margin: 0;
+
+  color: #536574;
+
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.9;
+}
+
+/* =====================================
+   計測画面へ戻る
+===================================== */
+
+.actionArea {
+  position: relative;
+  z-index: 3;
+
+  display: flex;
+  justify-content: center;
+
+  width: 100%;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.returnButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 65px;
+  padding: 12px 15px;
+
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+
+  background: linear-gradient(
+    180deg,
+    #ffe875,
+    #ffd329
+  );
+
+  color: var(--ink);
+
+  font-size: 20px;
+  font-weight: 900;
+
+  box-shadow:
+    inset 0 4px 0 #fff3a5,
+    inset 0 -6px 0 #eca419,
+    0 5px 0 #10283f30;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease;
+}
+
+.returnButton:hover {
+  filter: brightness(1.05);
+  transform: translateY(-2px);
+}
+
+.returnButton:active {
+  transform: translateY(3px);
+
+  box-shadow:
+    inset 0 3px 0 #fff3a5,
+    inset 0 -3px 0 #eca419;
+}
+
+.returnButton:focus-visible {
+  outline: 3px solid #476fb4;
+  outline-offset: 4px;
+}
+
+/* =====================================
+   小型スマートフォン対応
+===================================== */
+
+@media (max-width: 359px) {
+  .failedScreen {
+    padding: 24px 14px 22px;
+    gap: 18px;
+  }
+
+  .failedTitle {
+    font-size: 52px;
+    -webkit-text-stroke-width: 5px;
+  }
+
+  .monsterArea {
+    min-height: 210px;
+    padding-top: 50px;
+  }
+
+  .monsterImage {
+    width: min(100%, 200px);
+  }
+
+  .messageTitle {
+    font-size: 21px;
+  }
+
+  .message {
+    font-size: 12px;
+  }
+
+  .returnButton {
+    min-height: 55px;
+    font-size: 17px;
+  }
+}
+
+/* =====================================
+   アニメーション軽減設定
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .failedTitle,
+  .monsterImage,
+  .rainDrop {
+    animation: none;
+  }
+
+  .rainArea {
+    display: none;
+  }
+
+  .returnButton {
+    transition: none;
+  }
+
+  .returnButton:hover,
+  .returnButton:active {
+    transform: none;
+  }
+}

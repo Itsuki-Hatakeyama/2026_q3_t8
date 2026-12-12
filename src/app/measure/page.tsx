@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { MeasureSleepToggle } from "@/components/MeasureSleepToggle";
+import styles from "./measure.module.css";
 
 // API: POST /api/measurements/start, POST /api/measurements/end
 // ロジック: @/lib/game/measurement（findSessionForStart, judgeMeasurement）
@@ -9,9 +9,8 @@ export const metadata: Metadata = { title: "計測" };
 
 export default function MeasurePage() {
   return (
-    <main>
+    <main className={styles.page}>
       <MeasureSleepToggle />
-      <Link href="/home">ホームへ</Link>
     </main>
   );
 }
