@@ -1,10 +1,16 @@
-import type { Metadata } from "next";
 
-// ロジック: @/lib/game/rank, measurement（countAchievedDays）, gacha（getGachaRates）, battle（totalPoint）
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import styles from "./home.module.css";
+
+// ロジック: @/lib/game/rank,
+// measurement（countAchievedDays）,
+// gacha（getGachaRates）, battle（totalPoint）
+
 export const metadata: Metadata = { title: "ホーム" };
 
-// 仮データである。DBとつなぐときは、この定数を実際の値に差し替える。
-// 排出率は、達成日数 3 日の値（要件定義書の表3-2）である。
+// 既存の仮データ
 const DUMMY = {
   nickname: "テスト太郎",
   rankLabel: "ドパガキ",
@@ -21,53 +27,203 @@ const DUMMY = {
   ],
 };
 
-// 他の画面への導線である。リンク先は、画面がそろってから埋め込む。
-const MENU = ["計測", "ガチャ", "対戦", "プロフィール"];
+// 排出率の表示順
+const TIER_ORDER = ["D", "C", "B", "A", "S", "G"];
+
+// グレード別の色
+const TIER_COLORS: Record<string, string> = {
+  D: "#cbd5e1",
+  C: "#a7dfb1",
+  B: "#a8d7fa",
+  A: "#d8b4fe",
+  S: "#ffd447",
+  G: "#f6a6a6",
+};
+
+// 下部ナビゲーション
+const MENU = [
+  { label: "ホーム", icon: "⌂", href: "/home" },
+  { label: "バトル", icon: "⚔", href: "/battle"},
+  { label: "ガチャ", icon: "🎁", href: "/gacha" },
+  { label: "モンスター", icon: "🐉", href: null },
+  { label: "プロフィール", icon: "👤", href: "/profile" },
+];
 
 export default function HomePage() {
-  return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-10">
-      <h1 className="text-2xl font-bold">ホーム</h1>
-      <p className="mt-2">{DUMMY.nickname}さん</p>
+  const rates = TIER_ORDER.map((tier) =>
+    DUMMY.rates.find((rate) => rate.tier === tier)
+  ).filter((rate) => rate !== undefined);
 
-      <section className="mt-6 rounded-lg border border-foreground/20 p-4">
-        <h2 className="text-sm text-foreground/60">現在のランク</h2>
-        <p className="mt-1 text-xl font-bold">{DUMMY.rankLabel}</p>
-        <p className="mt-1 text-sm">
-          {DUMMY.nextRankLabel}まであと{DUMMY.winsToNextRank}勝
+  return (
+    <main className={styles.screen}>
+
+      {/* ユーザー名 */}
+      <header className={styles.header}>
+        <h1>
+          ようこそ！
+          <span>{DUMMY.nickname}さん</span>
+        </h1>
+      </header>
+
+      {/* ランク・達成日数 */}
+      <section className={styles.statusCard}>
+
+        <div className={styles.statusRow}>
+          <h2>現在のランク</h2>
+
+          <span className={styles.rankBadge}>
+            {DUMMY.rankLabel}
+          </span>
+        </div>
+
+        <p className={styles.nextRank}>
+          {DUMMY.nextRankLabel}まであと
+          {DUMMY.winsToNextRank}勝
+        </p>
+
+        <div className={styles.statusDivider} />
+
+        <div className={styles.statusRow}>
+          <h2>今週の達成日数</h2>
+
+          <p className={styles.achievedDays}>
+            {DUMMY.achievedDays}
+            <span> / 7</span>
+          </p>
+        </div>
+
+        {/* 達成日数バー */}
+        <div
+          className={styles.weekProgress}
+          role="progressbar"
+          aria-label="今週の達成日数"
+          aria-valuemin={0}
+          aria-valuemax={7}
+          aria-valuenow={DUMMY.achievedDays}
+        >
+          {Array.from({ length: 7 }, (_, index) => (
+            <div
+              key={index}
+              className={`${styles.day} ${
+                index < DUMMY.achievedDays
+                  ? styles.dayAchieved
+                  : ""
+              }`}
+            />
+          ))}
+        </div>
+
+      </section>
+
+      {/* ガチャ排出率 */}
+      <section className={styles.rateSection}>
+        <h2 className={styles.sectionTitle}>
+          現在の排出率
+        </h2>
+
+        <div className={styles.rateGrid}>
+          {rates.map((rate) => (
+            <div
+              key={rate.tier}
+              className={styles.rateItem}
+            >
+              <div
+                className={styles.rateValue}
+                style={{
+                  backgroundColor: TIER_COLORS[rate.tier],
+                }}
+              >
+                {rate.percent}%
+              </div>
+
+              <p className={styles.rateLabel}>
+                {rate.tier}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 中央のモンスター */}
+      <section className={styles.monsterSection}>
+        <Image
+          src="/characters/未_モコネム.png"
+          alt="モコネム"
+          width={1000}
+          height={800}
+          priority
+          unoptimized
+          className={styles.monsterImage}
+        />
+
+        <p className={styles.monsterName}>
+          モコネム
         </p>
       </section>
 
-      <section className="mt-4 rounded-lg border border-foreground/20 p-4">
-        <h2 className="text-sm text-foreground/60">今週の達成日数</h2>
-        <p className="mt-1 text-xl font-bold">{DUMMY.achievedDays} / 7日</p>
+      {/* 計測ボタン */}
+      <section className={styles.measureSection}>
+        <Link
+          href="/measure"
+          className={styles.measureButton}
+        >
+          計測
+        </Link>
       </section>
 
-      <section className="mt-4 rounded-lg border border-foreground/20 p-4">
-        <h2 className="text-sm text-foreground/60">
-          現在のガチャ排出率（グレード別）
-        </h2>
-        <ul className="mt-2 space-y-1">
-          {DUMMY.rates.map((rate) => (
-            <li key={rate.tier} className="flex justify-between">
-              <span>{rate.tier}</span>
-              <span>{rate.percent}%</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* 下部ナビゲーション */}
+      <nav
+        className={styles.bottomNav}
+        aria-label="メインメニュー"
+      >
+        {MENU.map((item) => {
+          const content = (
+            <>
+              <span
+                className={styles.navIcon}
+                aria-hidden="true"
+              >
+                {item.icon}
+              </span>
 
-      <nav className="mt-8 flex flex-wrap gap-3">
-        {MENU.map((label) => (
-          <button
-            key={label}
-            type="button"
-            className="rounded-lg border border-foreground/20 px-4 py-2 hover:bg-foreground/5"
-          >
-            {label}
-          </button>
-        ))}
+              <span className={styles.navLabel}>
+                {item.label}
+              </span>
+            </>
+          );
+
+          if (item.href) {
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                aria-current={
+                  item.href === "/home" ? "page" : undefined
+                }
+                className={`${styles.navItem} ${
+                  item.href === "/home"
+                    ? styles.navActive
+                    : ""
+                }`}
+              >
+                {content}
+              </Link>
+            );
+          }
+
+          return (
+            <button
+              key={item.label}
+              type="button"
+              className={styles.navItem}
+              disabled
+            >
+              {content}
+            </button>
+          );
+        })}
       </nav>
+
     </main>
   );
 }
