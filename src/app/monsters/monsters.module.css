@@ -1,0 +1,384 @@
+
+/* =====================================
+   モンスター画面
+===================================== */
+
+.screen {
+  --ink: #10283f;
+  --yellow: #ffd447;
+  --mint: #c8edda;
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  width: 100%;
+  background: #fff9ed;
+  color: var(--ink);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  padding: 24px 18px 30px;
+  gap: 24px;
+}
+
+/* ヘッダー */
+
+.header {
+  width: 100%;
+  text-align: center;
+}
+
+.heading {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 900;
+}
+
+/* =====================================
+   キャラクター
+===================================== */
+
+.monsterArea {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 240px;
+  padding: 20px 0;
+}
+
+.monsterGroup {
+  position: relative;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+
+  width: 100%;
+}
+
+.mainMonster {
+  position: relative;
+  z-index: 2;
+
+  width: 48%;
+  height: auto;
+
+  object-fit: contain;
+
+  filter: drop-shadow(0 5px 3px #10283f20);
+  animation: floating 3s ease-in-out infinite;
+}
+
+.sideMonster {
+  position: relative;
+  z-index: 1;
+
+  width: 29%;
+  height: auto;
+
+  object-fit: contain;
+
+  filter: drop-shadow(0 5px 3px #10283f20);
+}
+
+.leftMonster {
+  margin-right: -3%;
+  transform: rotate(-8deg);
+}
+
+.rightMonster {
+  margin-left: -3%;
+  transform: rotate(8deg);
+}
+
+@keyframes floating {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* 星の装飾 */
+
+.sparkle {
+  position: absolute;
+
+  color: #e8b41e;
+  font-size: 28px;
+  font-weight: 900;
+
+  animation: sparkle 2s ease-in-out infinite;
+}
+
+.sparkleLeft {
+  top: 10%;
+  left: 12%;
+}
+
+.sparkleRight {
+  top: 18%;
+  right: 10%;
+
+  animation-delay: 0.7s;
+}
+
+@keyframes sparkle {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.85);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.message {
+  margin: 22px 0 0;
+
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* =====================================
+   育成・図鑑メニュー
+===================================== */
+
+.menu {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  gap: 20px;
+}
+
+.menuButton {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-height: 120px;
+  gap: 14px;
+  padding: 18px 14px;
+
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+
+  color: var(--ink);
+  text-decoration: none;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease;
+}
+
+/* 育成 */
+
+.trainingButton {
+  background: linear-gradient(
+    180deg,
+    #ffe875,
+    #ffd329
+  );
+
+  box-shadow:
+    inset 0 4px 0 #fff3a5,
+    inset 0 -7px 0 #eca419,
+    0 5px 0 #10283f25;
+}
+
+/* 図鑑 */
+
+.collectionButton {
+  background: linear-gradient(
+    180deg,
+    #dcf5e7,
+    #b9e6cd
+  );
+
+  box-shadow:
+    inset 0 4px 0 #effff5,
+    inset 0 -7px 0 #91c8aa,
+    0 5px 0 #10283f25;
+}
+
+.menuButton:hover {
+  filter: brightness(1.04);
+  transform: translateY(-2px);
+}
+
+.menuButton:active {
+  transform: translateY(3px);
+}
+
+.menuButton:focus-visible {
+  outline: 3px solid #476fb4;
+  outline-offset: 4px;
+}
+
+/* メニューアイコン */
+
+.menuIcon {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 65px;
+  height: 65px;
+
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+
+  background: #ffffff70;
+
+  font-size: 35px;
+}
+
+/* メニューの文字 */
+
+.menuText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  min-width: 0;
+  gap: 5px;
+}
+
+.menuTitle {
+  margin: 0;
+
+  font-size: 29px;
+  font-weight: 900;
+}
+
+.menuDescription {
+  margin: 0;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.arrow {
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+/* =====================================
+   育成・図鑑の仮ページ
+===================================== */
+
+.placeholder {
+  width: 100%;
+  padding: 30px 15px;
+
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+
+  background: #fffdf8;
+
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.backLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 55px;
+
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+
+  background: var(--mint);
+  color: var(--ink);
+
+  font-size: 16px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+/* =====================================
+   小型スマートフォン対応
+===================================== */
+
+@media (max-width: 359px) {
+  .content {
+    padding: 20px 12px 24px;
+    gap: 20px;
+  }
+
+  .heading {
+    font-size: 25px;
+  }
+
+  .monsterArea {
+    min-height: 200px;
+  }
+
+  .menuButton {
+    min-height: 105px;
+    gap: 10px;
+    padding: 14px 10px;
+  }
+
+  .menuIcon {
+    width: 50px;
+    height: 50px;
+    font-size: 27px;
+  }
+
+  .menuTitle {
+    font-size: 25px;
+  }
+
+  .menuDescription {
+    font-size: 10px;
+  }
+
+  .arrow {
+    font-size: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mainMonster,
+  .sparkle {
+    animation: none;
+  }
+
+  .menuButton {
+    transition: none;
+  }
+
+  .menuButton:hover,
+  .menuButton:active {
+    transform: none;
+  }
+}
