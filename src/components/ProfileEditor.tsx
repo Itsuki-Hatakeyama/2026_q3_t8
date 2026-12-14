@@ -6,6 +6,7 @@ import { timeToMinute, validateTargetWindow } from "@/lib/game/measurement";
 import { nextGameWeek, toGameWeek, type DateString } from "@/lib/game/gameTime";
 import { INITIAL_RANK, RANK_LABELS } from "@/lib/game/rank";
 import { BottomNav } from "@/components/BottomNav";
+import { TargetWindowPicker } from "@/components/TargetWindowPicker";
 
 import styles from "@/app/profile/profile.module.css";
 
@@ -201,45 +202,6 @@ export function ProfileEditor() {
     draft?.endTime ??
     savedSettings?.endTime ??
     DEFAULT_END_TIME;
-
-  /* =====================================
-     目標時間のリアルタイム表示
-     表示専用の処理
-  ===================================== */
-
-  let durationMinutes: number | null = null;
-  let durationWarning = "";
-
-  if (startTime && endTime) {
-    try {
-      const startMinute = timeToMinute(startTime);
-      const endMinute = timeToMinute(endTime);
-
-      durationMinutes =
-        (endMinute - startMinute + 1440) % 1440;
-
-      const validation = validateTargetWindow({
-        startMinute,
-        endMinute,
-      });
-
-      if (!validation.ok) {
-        durationWarning = validation.message;
-      }
-    } catch {
-      durationMinutes = null;
-    }
-  }
-
-  const durationHours =
-    durationMinutes !== null
-      ? Math.floor(durationMinutes / 60)
-      : 0;
-
-  const remainingMinutes =
-    durationMinutes !== null
-      ? durationMinutes % 60
-      : 0;
 
   /* =====================================
      設定の保存
@@ -438,90 +400,19 @@ export function ProfileEditor() {
             </header>
 
             <p className={styles.description}>
-              1日あたり5時間以上の時間帯を設定してください。
-              終了時刻が開始時刻より早い場合は翌日までの設定になります。
+              はじめる時刻と長さ（5時間以上）を選んでください。
+              日付をまたぐ場合は終了時刻に「翌」がつきます。
             </p>
 
-            {/* 開始・終了時刻 */}
-            <div className={styles.timeGrid}>
-
-              <label className={styles.field}>
-
-                <span className={styles.fieldLabel}>
-                  開始時刻
-                </span>
-
-                <input
-                  type="time"
-                  name="startTime"
-                  required
-                  value={startTime}
-                  onChange={(event) => {
-                    setDraft({
-                      username,
-                      startTime: event.target.value,
-                      endTime,
-                    });
-
-                    setMessage("");
-                  }}
-                  className={`${styles.fieldInput} ${styles.timeInput}`}
-                />
-
-              </label>
-
-              <label className={styles.field}>
-
-                <span className={styles.fieldLabel}>
-                  終了時刻
-                </span>
-
-                <input
-                  type="time"
-                  name="endTime"
-                  required
-                  value={endTime}
-                  onChange={(event) => {
-                    setDraft({
-                      username,
-                      startTime,
-                      endTime: event.target.value,
-                    });
-
-                    setMessage("");
-                  }}
-                  className={`${styles.fieldInput} ${styles.timeInput}`}
-                />
-
-              </label>
-
-            </div>
-
-            {/* 目標時間のリアルタイム表示 */}
-            <div className={styles.durationCard}>
-
-              <span className={styles.durationLabel}>
-                目標時間
-              </span>
-
-              <span className={styles.durationValue}>
-                {durationMinutes === null
-                  ? "--"
-                  : `${durationHours}時間${
-                      remainingMinutes > 0
-                        ? `${remainingMinutes}分`
-                        : ""
-                    }`}
-              </span>
-
-            </div>
-
-            {/* 入力内容の確認 */}
-            {durationWarning && (
-              <p className={styles.durationWarning}>
-                {durationWarning}
-              </p>
-            )}
+            {/* 開始時刻 + 長さ */}
+            <TargetWindowPicker
+              legend={null}
+              value={{ startTime, endTime }}
+              onChange={(next) => {
+                setDraft({ username, ...next });
+                setMessage("");
+              }}
+            />
 
             <p className={styles.notice}>
               ※ 変更した目標時間帯は翌週から適用されます。

@@ -640,6 +640,14 @@ body {
   background: #fffaf0;
 }
 
+/* カードの中に置くとき（プロフィール画面）は枠を出さない */
+.window-picker--plain {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
 .window-picker legend {
   padding: 0 6px;
   font-size: 13px;
