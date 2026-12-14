@@ -12,6 +12,7 @@ import {
   winsUntilNextRank,
   type Rank,
 } from "@/lib/game/rank";
+import { displayTier, isSecretTier, SECRET_MARK } from "@/lib/game/secret";
 import styles from "./home.module.css";
 
 // ロジック: @/lib/game/rank,
@@ -170,11 +171,14 @@ export default async function HomePage() {
                   backgroundColor: TIER_COLORS[rate.tier],
                 }}
               >
-                {rate.percent}%
+                {/* G（シークレット）は排出率も伏せる */}
+                {isSecretTier(rate.tier)
+                  ? SECRET_MARK
+                  : `${rate.percent}%`}
               </div>
 
               <p className={styles.rateLabel}>
-                {rate.tier}
+                {displayTier(rate.tier)}
               </p>
             </div>
           ))}
