@@ -71,8 +71,11 @@ DB を使う作業をするときは、追加で次を実行してローカル�
 
 ```bash
 cp .env.example .env
-npm run db:push
+npm run db:push   # prisma/schema.prisma の設計で dev.db を作る
+npm run db:seed   # キャラマスタ（13体）を入れる
 ```
+
+`git pull` で `prisma/schema.prisma` が変わったときは、`npm run db:generate` → `npm run db:push` → `npm run db:seed` の順に実行し直す（順番を変えるとエラーになる）。
 
 ### よく使うコマンド
 
@@ -84,7 +87,9 @@ npm run db:push
 | `npm run format` | コードの整形 |
 | `npm run typecheck` | 型チェック |
 | `npm run build` | 本番用ビルド |
+| `npm run db:generate` | `prisma/schema.prisma` から DB の型を作り直す |
 | `npm run db:push` | `prisma/schema.prisma` の変更を DB に反映 |
+| `npm run db:seed` | キャラマスタ（13体）を DB に入れる（何回実行しても大丈夫） |
 | `npm run db:studio` | DB の中身をブラウザで見る |
 
 ## フォルダ構成
@@ -92,7 +97,8 @@ npm run db:push
 ```
 .
 ├── prisma/
-│   └── schema.prisma       DB の設計（たたき台。DB設計が決まったら差し替え）
+│   ├── schema.prisma       DB の設計（users / characters / weekly_cycles / focus_logs / battle_logs）
+│   └── seed.ts             キャラマスタの初期データ（npm run db:seed）
 ├── public/
 │   └── characters/         キャラ画像を置く
 ├── src/

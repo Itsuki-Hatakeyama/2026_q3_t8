@@ -5,9 +5,9 @@ import { notImplemented } from "@/lib/api";
  *
  * TODO:
  * 1. ログインユーザーを取得（getCurrentUserId）
- * 2. 今週有効な目標時間帯を取得（selectEffectiveWindow）
+ * 2. 目標時間帯を取得（User の targetStartTime / targetEndTime）
  * 3. 開始時刻から15分以内か判定（findSessionForStart。null なら開始できない）
- * 4. Measurement を IN_PROGRESS で作成
+ * 4. FocusLog（focus_logs）を status "in_progress" で作成
  */
 export async function POST() {
   return notImplemented("計測の開始");
