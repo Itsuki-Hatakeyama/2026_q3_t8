@@ -2,6 +2,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getCurrentUserId } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { toGameWeek } from "@/lib/game/gameTime";
+import {
+  RANKS,
+  RANK_LABELS,
+  winsUntilNextRank,
+  type Rank,
+} from "@/lib/game/rank";
 import styles from "./home.module.css";
 
 // ロジック: @/lib/game/rank,
@@ -10,13 +20,8 @@ import styles from "./home.module.css";
 
 export const metadata: Metadata = { title: "ホーム" };
 
-// 既存の仮データ
+// 仮データ（排出率はキャラ・ガチャ側の調整が決まるまでダミー）
 const DUMMY = {
-  nickname: "テスト太郎",
-  rankLabel: "ドパガキ",
-  nextRankLabel: "クソガキ",
-  winsToNextRank: 2,
-  achievedDays: 3,
   rates: [
     { tier: "G", percent: 0 },
     { tier: "S", percent: 2 },
@@ -49,7 +54,38 @@ const MENU = [
   { label: "プロフィール", icon: "👤", href: "/profile" },
 ];
 
-export default function HomePage() {
+/** DB の current_rank（"ドパガキ" などの表示名）から Rank を求める */
+function rankFromLabel(label: string): Rank | null {
+  return RANKS.find((rank) => RANK_LABELS[rank] === label) ?? null;
+}
+
+export default async function HomePage() {
+  const userId = await getCurrentUserId();
+  if (userId === null) redirect("/signin");
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) redirect("/signin");
+
+  // 今週（月曜4:00始まり）の達成日数。記録がなければ 0
+  const cycle = await prisma.weeklyCycle.findUnique({
+    where: {
+      userId_weekStartDate: {
+        userId,
+        weekStartDate: toGameWeek(new Date()),
+      },
+    },
+  });
+  const achievedDays = Math.min(cycle?.achievedDays ?? 0, 7);
+
+  const rank = rankFromLabel(user.currentRank);
+  const winsToNextRank = rank
+    ? winsUntilNextRank({ rank, winsInRank: user.rankWins })
+    : null;
+  const nextRankLabel =
+    rank && winsToNextRank !== null
+      ? RANK_LABELS[RANKS[RANKS.indexOf(rank) + 1]]
+      : null;
+
   const rates = TIER_ORDER.map((tier) =>
     DUMMY.rates.find((rate) => rate.tier === tier)
   ).filter((rate) => rate !== undefined);
@@ -61,7 +97,7 @@ export default function HomePage() {
       <header className={styles.header}>
         <h1>
           ようこそ！
-          <span>{DUMMY.nickname}さん</span>
+          <span>{user.username}さん</span>
         </h1>
       </header>
 
@@ -72,13 +108,14 @@ export default function HomePage() {
           <h2>現在のランク</h2>
 
           <span className={styles.rankBadge}>
-            {DUMMY.rankLabel}
+            {user.currentRank}
           </span>
         </div>
 
         <p className={styles.nextRank}>
-          {DUMMY.nextRankLabel}まであと
-          {DUMMY.winsToNextRank}勝
+          {nextRankLabel
+            ? `${nextRankLabel}まであと${winsToNextRank}勝`
+            : "最上位ランクです"}
         </p>
 
         <div className={styles.statusDivider} />
@@ -87,7 +124,7 @@ export default function HomePage() {
           <h2>今週の達成日数</h2>
 
           <p className={styles.achievedDays}>
-            {DUMMY.achievedDays}
+            {achievedDays}
             <span> / 7</span>
           </p>
         </div>
@@ -99,13 +136,13 @@ export default function HomePage() {
           aria-label="今週の達成日数"
           aria-valuemin={0}
           aria-valuemax={7}
-          aria-valuenow={DUMMY.achievedDays}
+          aria-valuenow={achievedDays}
         >
           {Array.from({ length: 7 }, (_, index) => (
             <div
               key={index}
               className={`${styles.day} ${
-                index < DUMMY.achievedDays
+                index < achievedDays
                   ? styles.dayAchieved
                   : ""
               }`}
