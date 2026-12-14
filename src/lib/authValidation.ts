@@ -69,3 +69,21 @@ export type ApiError<F extends string> = {
   /** 入力欄ごとのエラー。特定の欄に結びつかないエラーなら無い */
   fields?: FieldErrors<F>;
 };
+
+export type ProfileField = "username" | "targetStartTime" | "targetEndTime";
+
+/** プロフィール（ニックネーム・目標時間帯）の入力チェック */
+export function validateProfile(
+  input: Record<ProfileField, string>,
+): FieldErrors<ProfileField> {
+  const all = validateSignup({
+    ...input,
+    email: "a@a.aa",
+    password: "x".repeat(MIN_PASSWORD_LENGTH),
+  });
+  const errors: FieldErrors<ProfileField> = {};
+  if (all.username) errors.username = all.username;
+  if (all.targetStartTime) errors.targetStartTime = all.targetStartTime;
+  if (all.targetEndTime) errors.targetEndTime = all.targetEndTime;
+  return errors;
+}

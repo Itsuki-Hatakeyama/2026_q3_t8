@@ -1,279 +1,126 @@
-
 "use client";
 
-import { useState, useSyncExternalStore, type FormEvent } from "react";
-import { timeToMinute, validateTargetWindow } from "@/lib/game/measurement";
-import { nextGameWeek, toGameWeek, type DateString } from "@/lib/game/gameTime";
-import { INITIAL_RANK, RANK_LABELS } from "@/lib/game/rank";
+import { useEffect, useState, type FormEvent } from "react";
+import { toGameWeek } from "@/lib/game/gameTime";
 import { BottomNav } from "@/components/BottomNav";
 import { TargetWindowPicker } from "@/components/TargetWindowPicker";
+import { AuthAlert } from "@/components/AuthField";
+import {
+  validateProfile,
+  type ApiError,
+  type ProfileField,
+} from "@/lib/authValidation";
 
 import styles from "@/app/profile/profile.module.css";
 
 /* =====================================
-   定数・初期設定
+   計測ボタン（MeasureSleepToggle）がまだ localStorage を読むため、
+   DB の値を同じ形で写しておく（手順5で計測を DB に切り替えたら削除）
 ===================================== */
 
-const STORAGE_KEY = "dopagaki:profile-settings";
-const STORAGE_UPDATE_EVENT = "dopagaki:profile-settings-update";
-const STORAGE_READ_ERROR = "!storage-read-error!";
+const MIRROR_KEY = "dopagaki:profile-settings";
 
-const DEFAULT_START_TIME = "22:00";
-const DEFAULT_END_TIME = "03:00";
-
-type SavedSettings = {
-  username?: string;
-  startTime: string;
-  endTime: string;
-  effectiveFrom: DateString;
-};
-
-/* =====================================
-   保存済みデータの検証
-===================================== */
-
-function isSavedSettings(value: unknown): value is SavedSettings {
-  if (typeof value !== "object" || value === null) return false;
-
-  const settings = value as Record<string, unknown>;
-
-  if (
-    typeof settings.startTime !== "string" ||
-    typeof settings.endTime !== "string" ||
-    typeof settings.effectiveFrom !== "string" ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(settings.effectiveFrom) ||
-    (
-      settings.username !== undefined &&
-      typeof settings.username !== "string"
-    )
-  ) {
-    return false;
-  }
-
-  const effectiveDate = new Date(
-    `${settings.effectiveFrom}T00:00:00Z`,
-  );
-
-  if (
-    !Number.isFinite(effectiveDate.getTime()) ||
-    effectiveDate.toISOString().slice(0, 10) !==
-      settings.effectiveFrom
-  ) {
-    return false;
-  }
-
-  if (
-    !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(settings.startTime) ||
-    !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(settings.endTime)
-  ) {
-    return false;
-  }
-
-  return validateTargetWindow({
-    startMinute: timeToMinute(settings.startTime),
-    endMinute: timeToMinute(settings.endTime),
-  }).ok;
-}
-
-/* =====================================
-   設定の読み込み・変更監視
-===================================== */
-
-function subscribeToSettings(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-
-  window.addEventListener(
-    STORAGE_UPDATE_EVENT,
-    onChange,
-  );
-
-  return () => {
-    window.removeEventListener("storage", onChange);
-
-    window.removeEventListener(
-      STORAGE_UPDATE_EVENT,
-      onChange,
+function mirrorToLocalStorage(
+  username: string,
+  startTime: string,
+  endTime: string,
+) {
+  try {
+    window.localStorage.setItem(
+      MIRROR_KEY,
+      JSON.stringify({
+        username,
+        startTime,
+        endTime,
+        effectiveFrom: toGameWeek(new Date()),
+      }),
     );
-  };
-}
-
-function getSettingsSnapshot(): string {
-  try {
-    return window.localStorage.getItem(STORAGE_KEY) ?? "";
   } catch {
-    return STORAGE_READ_ERROR;
+    // 保存できなくても DB には保存済みなので無視する
   }
 }
 
-function getServerSettingsSnapshot(): string {
-  return "";
-}
-
-function readSavedSettings(snapshot: string): {
-  settings: SavedSettings | null;
-  error: string;
-} {
-  if (snapshot === STORAGE_READ_ERROR) {
-    return {
-      settings: null,
-      error:
-        "ブラウザーの設定を読み込めません。保存領域の利用を確認してください。",
-    };
-  }
-
-  if (!snapshot) {
-    return {
-      settings: null,
-      error: "",
-    };
-  }
-
-  try {
-    const parsed: unknown = JSON.parse(snapshot);
-
-    if (isSavedSettings(parsed)) {
-      return {
-        settings: parsed,
-        error: "",
-      };
-    }
-  } catch {
-    // 保存内容が不正な場合はエラーを表示する。
-  }
-
-  return {
-    settings: null,
-    error:
-      "保存された設定を読み取れません。正しい設定を保存し直してください。",
-  };
-}
-
-/* =====================================
-   日付の表示形式
-===================================== */
-
-function formatGameWeek(week: DateString): string {
-  return new Intl.DateTimeFormat("ja-JP", {
-    timeZone: "Asia/Tokyo",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(
-    new Date(`${week}T00:00:00+09:00`),
-  );
-}
-
-/* =====================================
-   プロフィール画面
-===================================== */
-
-export function ProfileEditor() {
-  const savedSnapshot = useSyncExternalStore(
-    subscribeToSettings,
-    getSettingsSnapshot,
-    getServerSettingsSnapshot,
-  );
-
-  const {
-    settings: savedSettings,
-    error: loadError,
-  } = readSavedSettings(savedSnapshot);
-
-  const [draft, setDraft] = useState<{
+type Props = {
+  initial: {
     username: string;
     startTime: string;
     endTime: string;
-  } | null>(null);
+    rankLabel: string;
+  };
+};
+
+/* =====================================
+   プロフィール画面（保存先は DB。変更はすぐ反映される）
+===================================== */
+
+export function ProfileEditor({ initial }: Props) {
+  const [saved, setSaved] = useState({
+    username: initial.username,
+    startTime: initial.startTime,
+    endTime: initial.endTime,
+  });
+  const [username, setUsername] = useState(initial.username);
+  const [startTime, setStartTime] = useState(initial.startTime);
+  const [endTime, setEndTime] = useState(initial.endTime);
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  const username =
-    draft?.username ??
-    savedSettings?.username ??
-    "";
+  useEffect(() => {
+    mirrorToLocalStorage(initial.username, initial.startTime, initial.endTime);
+  }, [initial.username, initial.startTime, initial.endTime]);
 
-  const startTime =
-    draft?.startTime ??
-    savedSettings?.startTime ??
-    DEFAULT_START_TIME;
-
-  const endTime =
-    draft?.endTime ??
-    savedSettings?.endTime ??
-    DEFAULT_END_TIME;
-
-  /* =====================================
-     設定の保存
-     既存の処理を維持
-  ===================================== */
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
     setMessage("");
     setError("");
 
-    const trimmedUsername = username.trim();
-
-    if (!trimmedUsername) {
-      setError("ユーザーネームを入力してください");
-      return;
-    }
-
-    let startMinute: number;
-    let endMinute: number;
-
-    try {
-      startMinute = timeToMinute(startTime);
-      endMinute = timeToMinute(endTime);
-    } catch {
-      setError("開始時刻と終了時刻を入力してください");
-      return;
-    }
-
-    const validation = validateTargetWindow({
-      startMinute,
-      endMinute,
-    });
-
-    if (!validation.ok) {
-      setError(validation.message);
-      return;
-    }
-
-    const settings: SavedSettings = {
-      username: trimmedUsername,
-      startTime,
-      endTime,
-      effectiveFrom: nextGameWeek(
-        toGameWeek(new Date()),
-      ),
+    const input = {
+      username: username.trim(),
+      targetStartTime: startTime,
+      targetEndTime: endTime,
     };
 
+    const errors = validateProfile(input);
+    const first =
+      errors.username ?? errors.targetStartTime ?? errors.targetEndTime;
+    if (first) {
+      setError(first);
+      return;
+    }
+
+    setSaving(true);
     try {
-      window.localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(settings),
-      );
-
-      window.dispatchEvent(
-        new Event(STORAGE_UPDATE_EVENT),
-      );
-
-      setDraft(null);
-
-      setMessage(
-        "ユーザーネームを保存しました。目標時間帯は翌週から反映されます。",
-      );
+      const res = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      });
+      if (!res.ok) {
+        const data = (await res
+          .json()
+          .catch(() => null)) as ApiError<ProfileField> | null;
+        const detail = data?.fields
+          ? Object.values(data.fields)[0]
+          : undefined;
+        setError(
+          detail ?? data?.error ?? "保存できませんでした。もう一度お試しください",
+        );
+        return;
+      }
+      setSaved({ username: input.username, startTime, endTime });
+      setUsername(input.username);
+      mirrorToLocalStorage(input.username, startTime, endTime);
+      setMessage("保存しました。目標時間帯はすぐに反映されます。");
     } catch {
-      setError(
-        "設定を保存できませんでした。ブラウザーの保存容量を確認してください。",
-      );
+      setError("通信に失敗しました。接続を確認してもう一度お試しください");
+    } finally {
+      setSaving(false);
     }
   }
 
-  const rankLabel = RANK_LABELS[INITIAL_RANK];
+  const rankLabel = initial.rankLabel;
 
   /* =====================================
      画面表示
@@ -313,8 +160,7 @@ export function ProfileEditor() {
           </div>
 
           <h2 className={styles.username}>
-            {savedSettings?.username ||
-              "ユーザーネーム未設定"}
+            {saved.username}
           </h2>
 
           <p className={styles.rankCaption}>
@@ -326,8 +172,7 @@ export function ProfileEditor() {
           </div>
 
           <p className={styles.rankNote}>
-            現在は初期ランクを表示しています。
-            ゲーム内のランクとは同期されません。
+            現在のランクです。
           </p>
 
         </section>
@@ -368,12 +213,7 @@ export function ProfileEditor() {
                 value={username}
                 placeholder="ユーザーネームを入力"
                 onChange={(event) => {
-                  setDraft({
-                    username: event.target.value,
-                    startTime,
-                    endTime,
-                  });
-
+                  setUsername(event.target.value);
                   setMessage("");
                 }}
                 className={styles.fieldInput}
@@ -409,32 +249,15 @@ export function ProfileEditor() {
               legend={null}
               value={{ startTime, endTime }}
               onChange={(next) => {
-                setDraft({ username, ...next });
+                setStartTime(next.startTime);
+                setEndTime(next.endTime);
                 setMessage("");
               }}
             />
 
             <p className={styles.notice}>
-              ※ 変更した目標時間帯は翌週から適用されます。
+              ※ 変更した目標時間帯は保存するとすぐに適用されます。
             </p>
-
-            {/* 保存済み設定の反映日 */}
-            {savedSettings && (
-              <div className={styles.savedInfo}>
-
-                <p className={styles.savedLabel}>
-                  保存済み設定の反映開始
-                </p>
-
-                <p className={styles.savedDate}>
-                  {formatGameWeek(
-                    savedSettings.effectiveFrom,
-                  )}
-                  （月曜4:00）
-                </p>
-
-              </div>
-            )}
 
           </section>
 
@@ -442,8 +265,9 @@ export function ProfileEditor() {
           <button
             type="submit"
             className={styles.saveButton}
+            disabled={saving}
           >
-            設定を保存する
+            {saving ? "保存中…" : "設定を保存する"}
           </button>
 
           {/* 保存成功メッセージ */}
@@ -457,22 +281,9 @@ export function ProfileEditor() {
           )}
 
           {/* エラーメッセージ */}
-          {(loadError || error) && (
-            <p
-              role="alert"
-              className={styles.errorMessage}
-            >
-              {error || loadError}
-            </p>
-          )}
+          {error && <AuthAlert message={error} />}
 
         </form>
-
-        {/* ブラウザー内保存について */}
-        <p className={styles.storageNote}>
-          ユーザーネームと目標時間帯はこのブラウザー内に保存されます。
-          他の端末とは共有されません。
-        </p>
 
       </div>
 

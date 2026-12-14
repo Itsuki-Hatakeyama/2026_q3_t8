@@ -1,14 +1,51 @@
-import { notImplemented } from "@/lib/api";
+import { getCurrentUserId } from "@/lib/auth";
+import {
+  validateProfile,
+  type ApiError,
+  type ProfileField,
+} from "@/lib/authValidation";
+import { prisma } from "@/lib/db";
 
 /**
- * PUT /api/profile — 目標時間帯の設定（要件 3.2）
+ * PUT /api/profile — ニックネームと目標時間帯の設定（要件 3.2）
  *
- * TODO:
- * 1. ログインユーザーを取得（getCurrentUserId）
- * 2. 入力をチェック（validateTargetWindow：最低5時間）
- * 3. User の nextStartTime / nextEndTime に保存（変更は翌週から反映）
- *    ※ 週が変わったときに next_* を target_* へ移す処理は未定
+ * 変更は即時反映する（users.target_start_time / target_end_time を直接更新）
  */
-export async function PUT() {
-  return notImplemented("目標時間帯の設定");
+export async function PUT(request: Request) {
+  const userId = await getCurrentUserId();
+  if (userId === null) {
+    return Response.json(
+      { error: "ログインが必要です。ログインし直してください" } satisfies ApiError<ProfileField>,
+      { status: 401 },
+    );
+  }
+
+  const body: unknown = await request.json().catch(() => null);
+  const raw = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
+  const input = {
+    username: typeof raw.username === "string" ? raw.username.trim() : "",
+    targetStartTime: typeof raw.targetStartTime === "string" ? raw.targetStartTime : "",
+    targetEndTime: typeof raw.targetEndTime === "string" ? raw.targetEndTime : "",
+  };
+
+  const fields = validateProfile(input);
+  if (Object.keys(fields).length > 0) {
+    return Response.json(
+      { error: "入力内容を確認してください", fields } satisfies ApiError<ProfileField>,
+      { status: 400 },
+    );
+  }
+
+  const result = await prisma.user.updateMany({
+    where: { id: userId },
+    data: input,
+  });
+  if (result.count === 0) {
+    return Response.json(
+      { error: "ユーザーが見つかりません。ログインし直してください" } satisfies ApiError<ProfileField>,
+      { status: 401 },
+    );
+  }
+
+  return Response.json({ ok: true, ...input });
 }
