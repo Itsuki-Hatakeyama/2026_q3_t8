@@ -627,6 +627,108 @@ body {
   font-size: 15px;
 }
 
+/* 目標時間帯の入力（開始時刻 + 長さ） */
+
+.window-picker {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 4px 0 0;
+  padding: 14px 12px 12px;
+  border: 2px solid #a8b4bb;
+  border-radius: 16px;
+  background: #fffaf0;
+}
+
+.window-picker legend {
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.window-picker-select {
+  width: 100%;
+  min-height: 49px;
+  padding: 10px 13px;
+  border: 2px solid #a8b4bb;
+  border-radius: 13px;
+  background: #ffffff;
+  color: var(--game-ink);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.window-picker-select:focus {
+  border-color: var(--game-ink);
+  outline: 3px solid #ffd44780;
+}
+
+.window-picker-hours {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.window-picker-chip {
+  position: relative;
+  cursor: pointer;
+}
+
+.window-picker-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.window-picker-chip span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  border: 2px solid #a8b4bb;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--game-ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.window-picker-chip input:checked + span {
+  border-color: var(--game-ink);
+  background: #ffd329;
+  box-shadow:
+    inset 0 2px 0 #fff1a1,
+    inset 0 -3px 0 #f2a615;
+}
+
+.window-picker-chip input:focus-visible + span {
+  outline: 3px solid #476fb4;
+  outline-offset: 2px;
+}
+
+.window-picker-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 2px solid var(--game-ink);
+  border-radius: 13px;
+  background: var(--game-mint);
+  font-weight: 900;
+}
+
+.window-picker-time {
+  font-size: 22px;
+}
+
+.window-picker-length {
+  font-size: 13px;
+  color: #536574;
+}
+
 .auth-switch {
   position: relative;
   z-index: 1;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AuthAlert, AuthField } from "@/components/AuthField";
+import { TargetWindowPicker } from "@/components/TargetWindowPicker";
 import {
   MIN_PASSWORD_LENGTH,
   validateSignup,
@@ -68,11 +69,15 @@ export function SignupForm() {
 
   /** 入力し直したら、その欄のエラーを消す */
   function clearFieldError(e: React.FormEvent<HTMLFormElement>) {
-    const name = (e.target as HTMLInputElement).name as SignupField;
-    if (!fieldErrors[name]) return;
+    const name = (e.target as HTMLInputElement).name;
+    const fields: SignupField[] =
+      name === "targetStartTime" || name.endsWith("-hours")
+        ? ["targetStartTime", "targetEndTime"]
+        : [name as SignupField];
+    if (!fields.some((field) => fieldErrors[field])) return;
     setFieldErrors((prev) => {
       const next = { ...prev };
-      delete next[name];
+      for (const field of fields) delete next[field];
       return next;
     });
   }
@@ -187,19 +192,8 @@ export function SignupForm() {
           error={fieldErrors.password}
         />
 
-        <AuthField
-          label="スマホを触らない時間（開始）"
-          name="targetStartTime"
-          type="time"
-          error={fieldErrors.targetStartTime}
-        />
-
-        <AuthField
-          label="スマホを触らない時間（終了）"
-          name="targetEndTime"
-          type="time"
-          hint="開始から5時間以上あけてください"
-          error={fieldErrors.targetEndTime}
+        <TargetWindowPicker
+          error={fieldErrors.targetStartTime ?? fieldErrors.targetEndTime}
         />
 
       </div>
