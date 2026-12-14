@@ -1,16 +1,41 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export function SigninForm() {
   const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setError(null);
+    setSubmitting(true);
 
-    // TODO: POST /api/auth/signin を呼ぶ。
-    // 認証方式が決まるまでは判定せずに home へ移動する。
-    router.push("/home");
+    const form = new FormData(e.currentTarget);
+    try {
+      const res = await fetch("/api/auth/signin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: form.get("email"),
+          password: form.get("password"),
+        }),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        setError(data?.error ?? "ログインできませんでした");
+        return;
+      }
+      router.push("/home");
+    } catch {
+      setError("通信に失敗しました");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -19,13 +44,13 @@ export function SigninForm() {
       <div className="auth-fields">
 
         <label className="auth-field">
-          <span>ユーザーID</span>
+          <span>メールアドレス</span>
           <input
-            name="userId"
-            type="text"
+            name="email"
+            type="email"
             required
-            autoComplete="username"
-            placeholder="ユーザーIDを入力"
+            autoComplete="email"
+            placeholder="メールアドレスを入力"
           />
         </label>
 
@@ -42,11 +67,18 @@ export function SigninForm() {
 
       </div>
 
+      {error && (
+        <p role="alert" className="auth-status">
+          {error}
+        </p>
+      )}
+
       <button
         type="submit"
+        disabled={submitting}
         className="title-button title-button--primary auth-submit"
       >
-        ログイン
+        {submitting ? "ログイン中…" : "ログイン"}
       </button>
 
     </form>

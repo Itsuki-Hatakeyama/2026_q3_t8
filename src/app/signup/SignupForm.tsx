@@ -9,6 +9,8 @@ const REDIRECT_DELAY_MS = 2000;
 export function SignupForm() {
   const router = useRouter();
   const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (!done) return;
@@ -21,12 +23,37 @@ export function SignupForm() {
     return () => clearTimeout(timer);
   }, [done, router]);
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setError(null);
+    setSubmitting(true);
 
-    // TODO: POST /api/auth/signup を呼ぶ。
-    // 認証方式が決まるまでは何も保存しない。
-    setDone(true);
+    const form = new FormData(e.currentTarget);
+    try {
+      const res = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: form.get("email"),
+          username: form.get("name"),
+          password: form.get("password"),
+          targetStartTime: form.get("targetStartTime"),
+          targetEndTime: form.get("targetEndTime"),
+        }),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        setError(data?.error ?? "登録できませんでした");
+        return;
+      }
+      setDone(true);
+    } catch {
+      setError("通信に失敗しました");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   if (done) {
@@ -62,13 +89,13 @@ export function SignupForm() {
       <div className="auth-fields">
 
         <label className="auth-field">
-          <span>ユーザーID</span>
+          <span>メールアドレス</span>
           <input
-            name="userId"
-            type="text"
+            name="email"
+            type="email"
             required
-            autoComplete="username"
-            placeholder="ユーザーIDを入力"
+            autoComplete="email"
+            placeholder="メールアドレスを入力"
           />
         </label>
 
@@ -89,17 +116,35 @@ export function SignupForm() {
             type="password"
             required
             autoComplete="new-password"
-            placeholder="パスワードを入力"
+            minLength={8}
+            placeholder="8文字以上で入力"
           />
+        </label>
+
+        <label className="auth-field">
+          <span>スマホを触らない時間（開始）</span>
+          <input name="targetStartTime" type="time" required />
+        </label>
+
+        <label className="auth-field">
+          <span>スマホを触らない時間（終了）</span>
+          <input name="targetEndTime" type="time" required />
         </label>
 
       </div>
 
+      {error && (
+        <p role="alert" className="auth-status">
+          {error}
+        </p>
+      )}
+
       <button
         type="submit"
+        disabled={submitting}
         className="title-button title-button--primary auth-submit"
       >
-        登録する
+        {submitting ? "登録中…" : "登録する"}
       </button>
 
     </form>

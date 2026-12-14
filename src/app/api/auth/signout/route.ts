@@ -1,10 +1,9 @@
-import { notImplemented } from "@/lib/api";
+import { endSession } from "@/lib/auth";
 
 /**
  * POST /api/auth/signout — ログアウト
- *
- * TODO（認証方式が決まったら実装）
  */
 export async function POST() {
-  return notImplemented("ログアウト");
+  await endSession();
+  return Response.json({ ok: true });
 }
