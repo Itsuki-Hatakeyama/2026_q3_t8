@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { toGameWeek } from "@/lib/game/gameTime";
+import { useState, type FormEvent } from "react";
 import { BottomNav } from "@/components/BottomNav";
 import { TargetWindowPicker } from "@/components/TargetWindowPicker";
 import { AuthAlert } from "@/components/AuthField";
@@ -12,33 +11,6 @@ import {
 } from "@/lib/authValidation";
 
 import styles from "@/app/profile/profile.module.css";
-
-/* =====================================
-   計測ボタン（MeasureSleepToggle）がまだ localStorage を読むため、
-   DB の値を同じ形で写しておく（手順5で計測を DB に切り替えたら削除）
-===================================== */
-
-const MIRROR_KEY = "dopagaki:profile-settings";
-
-function mirrorToLocalStorage(
-  username: string,
-  startTime: string,
-  endTime: string,
-) {
-  try {
-    window.localStorage.setItem(
-      MIRROR_KEY,
-      JSON.stringify({
-        username,
-        startTime,
-        endTime,
-        effectiveFrom: toGameWeek(new Date()),
-      }),
-    );
-  } catch {
-    // 保存できなくても DB には保存済みなので無視する
-  }
-}
 
 type Props = {
   initial: {
@@ -66,10 +38,6 @@ export function ProfileEditor({ initial }: Props) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    mirrorToLocalStorage(initial.username, initial.startTime, initial.endTime);
-  }, [initial.username, initial.startTime, initial.endTime]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -111,7 +79,6 @@ export function ProfileEditor({ initial }: Props) {
       }
       setSaved({ username: input.username, startTime, endTime });
       setUsername(input.username);
-      mirrorToLocalStorage(input.username, startTime, endTime);
       setMessage("保存しました。目標時間帯はすぐに反映されます。");
     } catch {
       setError("通信に失敗しました。接続を確認してもう一度お試しください");

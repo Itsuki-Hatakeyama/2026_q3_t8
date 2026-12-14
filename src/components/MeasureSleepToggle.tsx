@@ -3,15 +3,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import {
   findSessionForStart,
   judgeMeasurement,
   timeToMinute,
-  validateTargetWindow,
   type ScheduledSession,
 } from "@/lib/game/measurement";
-import { toGameWeek } from "@/lib/game/gameTime";
 import { BottomNav } from "@/components/BottomNav";
 
 import styles from "@/app/measure/measure.module.css";
@@ -23,162 +21,60 @@ import failedStyles from "@/app/measure/failed.module.css";
    定数・テストモード
 ===================================== */
 
-const PROFILE_SETTINGS_KEY = "dopagaki:profile-settings";
-const PROFILE_SETTINGS_UPDATE_EVENT =
-  "dopagaki:profile-settings-update";
-
-const STORAGE_READ_ERROR = "!storage-read-error!";
-
 // ローカル開発専用のテストモード
 const TEST_MODE =
   process.env.NODE_ENV === "development" &&
   process.env.NEXT_PUBLIC_MEASURE_TEST_MODE === "true";
 
-type ProfileSettings = {
+type Props = {
+  /** 目標時間帯（DB の値） */
   startTime: string;
   endTime: string;
-  effectiveFrom: string;
+  /** 計測中の記録があれば、その開始時刻（ISO 文字列） */
+  inProgressStartedAt: string | null;
 };
-
-/* =====================================
-   プロフィール設定の取得
-===================================== */
-
-function subscribeToProfileSettings(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-
-  window.addEventListener(
-    PROFILE_SETTINGS_UPDATE_EVENT,
-    onChange,
-  );
-
-  return () => {
-    window.removeEventListener("storage", onChange);
-
-    window.removeEventListener(
-      PROFILE_SETTINGS_UPDATE_EVENT,
-      onChange,
-    );
-  };
-}
-
-function getProfileSettingsSnapshot(): string {
-  try {
-    return window.localStorage.getItem(PROFILE_SETTINGS_KEY) ?? "";
-  } catch {
-    return STORAGE_READ_ERROR;
-  }
-}
-
-function getServerProfileSettingsSnapshot(): string {
-  return "";
-}
-
-function parseProfileSettings(snapshot: string): {
-  settings: ProfileSettings | null;
-  error: string;
-} {
-  if (snapshot === STORAGE_READ_ERROR) {
-    return {
-      settings: null,
-      error: "ブラウザーのプロフィール設定を読み込めません。",
-    };
-  }
-
-  if (!snapshot) {
-    return {
-      settings: null,
-      error: "",
-    };
-  }
-
-  try {
-    const value: unknown = JSON.parse(snapshot);
-
-    if (typeof value !== "object" || value === null) {
-      throw new Error();
-    }
-
-    const settings = value as Record<string, unknown>;
-
-    if (
-      typeof settings.startTime !== "string" ||
-      typeof settings.endTime !== "string" ||
-      typeof settings.effectiveFrom !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(settings.effectiveFrom) ||
-      !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(settings.startTime) ||
-      !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(settings.endTime)
-    ) {
-      throw new Error();
-    }
-
-    const effectiveDate = new Date(
-      `${settings.effectiveFrom}T00:00:00Z`,
-    );
-
-    if (
-      !Number.isFinite(effectiveDate.getTime()) ||
-      effectiveDate.toISOString().slice(0, 10) !==
-        settings.effectiveFrom
-    ) {
-      throw new Error();
-    }
-
-    const profileSettings = {
-      startTime: settings.startTime,
-      endTime: settings.endTime,
-      effectiveFrom: settings.effectiveFrom,
-    };
-
-    const validation = validateTargetWindow({
-      startMinute: timeToMinute(profileSettings.startTime),
-      endMinute: timeToMinute(profileSettings.endTime),
-    });
-
-    if (!validation.ok) {
-      throw new Error();
-    }
-
-    return {
-      settings: profileSettings,
-      error: "",
-    };
-  } catch {
-    return {
-      settings: null,
-      error:
-        "プロフィールの目標時間帯を読み取れません。設定を保存し直してください。",
-    };
-  }
-}
 
 /* =====================================
    計測コンポーネント
 ===================================== */
 
 // 計測ページ専用の表示と開始時刻判定を担当する。
-// 計測記録のAPI連携は別責務。
+// 開始・終了は API（/api/measurements/*）で DB に記録する。
+// テストモードでは API を呼ばない（DB に書き込まない）。
 
-export function MeasureSleepToggle() {
+export function MeasureSleepToggle({
+  startTime,
+  endTime,
+  inProgressStartedAt,
+}: Props) {
+  const settings = { startTime, endTime };
+  const targetWindow = {
+    startMinute: timeToMinute(startTime),
+    endMinute: timeToMinute(endTime),
+  };
+  const error = "";
+  const [apiError, setApiError] = useState("");
+  const [busy, setBusy] = useState(false);
+
   const [now, setNow] = useState<Date | null>(null);
 
   const [sleepStartedAt, setSleepStartedAt] =
-    useState<Date | null>(null);
+    useState<Date | null>(
+      inProgressStartedAt ? new Date(inProgressStartedAt) : null,
+    );
 
   const [sleepSession, setSleepSession] =
-    useState<ScheduledSession | null>(null);
+    useState<ScheduledSession | null>(
+      inProgressStartedAt
+        ? findSessionForStart(
+            targetWindow,
+            new Date(inProgressStartedAt),
+          )
+        : null,
+    );
 
   const [result, setResult] =
     useState<"ACHIEVED" | "FAILED" | null>(null);
-
-  const settingsSnapshot = useSyncExternalStore(
-    subscribeToProfileSettings,
-    getProfileSettingsSnapshot,
-    getServerProfileSettingsSnapshot,
-  );
-
-  const { settings, error } =
-    parseProfileSettings(settingsSnapshot);
 
   /* =====================================
      現在時刻の更新
@@ -205,20 +101,6 @@ export function MeasureSleepToggle() {
      計測開始条件
   ===================================== */
 
-  const effectiveNow = now ?? new Date(0);
-
-  const settingsAreEffective =
-    settings !== null &&
-    settings.effectiveFrom <= toGameWeek(effectiveNow);
-
-  const targetWindow =
-    settings && settingsAreEffective
-      ? {
-          startMinute: timeToMinute(settings.startTime),
-          endMinute: timeToMinute(settings.endTime),
-        }
-      : null;
-
   const session =
     targetWindow && now
       ? findSessionForStart(targetWindow, now)
@@ -228,65 +110,99 @@ export function MeasureSleepToggle() {
      計測開始処理
   ===================================== */
 
-  function handleSleepStart() {
+  async function handleSleepStart() {
+    if (busy) return;
+
     const clickedAt = new Date();
-
-    const latest = parseProfileSettings(
-      getProfileSettingsSnapshot(),
+    const currentSession = findSessionForStart(
+      targetWindow,
+      clickedAt,
     );
-
-    const currentSettings = latest.settings;
-
-    const currentSession =
-      currentSettings &&
-      currentSettings.effectiveFrom <= toGameWeek(clickedAt)
-        ? findSessionForStart(
-            {
-              startMinute: timeToMinute(
-                currentSettings.startTime,
-              ),
-              endMinute: timeToMinute(
-                currentSettings.endTime,
-              ),
-            },
-            clickedAt,
-          )
-        : null;
 
     // テストモードでは開始時間の制限を無視する
     if (!TEST_MODE && !currentSession) return;
 
-    setSleepStartedAt(clickedAt);
+    setApiError("");
+    let startedAt = clickedAt;
+
+    if (!TEST_MODE) {
+      setBusy(true);
+      try {
+        const res = await fetch("/api/measurements/start", {
+          method: "POST",
+        });
+        const data = (await res.json().catch(() => null)) as {
+          error?: string;
+          startedAt?: string;
+        } | null;
+        if (!res.ok) {
+          setApiError(
+            data?.error ?? "計測を開始できませんでした。もう一度お試しください",
+          );
+          return;
+        }
+        if (data?.startedAt) startedAt = new Date(data.startedAt);
+      } catch {
+        setApiError("通信に失敗しました。接続を確認してもう一度お試しください");
+        return;
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    setSleepStartedAt(startedAt);
     setSleepSession(currentSession);
     setResult(null);
   }
 
   /* =====================================
-     計測終了・達成判定
+     計測終了・達成判定（判定と記録はサーバー側）
   ===================================== */
 
-  function handleWake() {
-    if (!sleepStartedAt) return;
+  async function handleWake() {
+    if (!sleepStartedAt || busy) return;
 
     const testResult =
       process.env.NEXT_PUBLIC_MEASURE_TEST_RESULT;
 
+    setApiError("");
+
     // テストモードで達成・未達成を手動切り替え
-    if (
-      TEST_MODE &&
-      (testResult === "ACHIEVED" ||
-        testResult === "FAILED")
-    ) {
-      setResult(testResult);
-    } else {
-      // 通常の達成判定
+    if (TEST_MODE) {
       setResult(
-        sleepSession &&
-          judgeMeasurement(sleepSession, new Date()) ===
-            "ACHIEVED"
-          ? "ACHIEVED"
-          : "FAILED",
+        testResult === "ACHIEVED" || testResult === "FAILED"
+          ? testResult
+          : sleepSession &&
+              judgeMeasurement(sleepSession, new Date()) ===
+                "ACHIEVED"
+            ? "ACHIEVED"
+            : "FAILED",
       );
+    } else {
+      setBusy(true);
+      try {
+        const res = await fetch("/api/measurements/end", {
+          method: "POST",
+        });
+        const data = (await res.json().catch(() => null)) as {
+          error?: string;
+          status?: string;
+        } | null;
+        if (!res.ok) {
+          setApiError(
+            data?.error ?? "計測を終了できませんでした。もう一度お試しください",
+          );
+          return;
+        }
+        setResult(
+          data?.status === "achieved" ? "ACHIEVED" : "FAILED",
+        );
+      } catch {
+        setApiError("通信に失敗しました。接続を確認してもう一度お試しください");
+        return;
+      } finally {
+        setBusy(false);
+      }
     }
 
     setSleepStartedAt(null);
@@ -426,6 +342,12 @@ export function MeasureSleepToggle() {
 
             <span>起きる</span>
           </button>
+
+          {apiError && (
+            <p role="alert" className={sleepStyles.notice}>
+              {apiError}
+            </p>
+          )}
 
           <p className={sleepStyles.notice}>
             起きるボタンを押すと計測を終了します
@@ -730,11 +652,6 @@ export function MeasureSleepToggle() {
                   : ""}
               </p>
 
-              {!settingsAreEffective && (
-                <p className={styles.effectiveDate}>
-                  {settings.effectiveFrom} から有効
-                </p>
-              )}
             </>
           ) : (
             <>
@@ -800,7 +717,7 @@ export function MeasureSleepToggle() {
           <button
             type="button"
             onClick={handleSleepStart}
-            disabled={!canStart}
+            disabled={!canStart || busy}
             className={styles.sleepButton}
           >
             <span
@@ -820,11 +737,13 @@ export function MeasureSleepToggle() {
                 ? "プロフィール設定を確認してください"
                 : !settings
                   ? "目標時間帯を設定してください"
-                  : !settingsAreEffective
-                    ? "設定の反映開始日までお待ちください"
-                    : !session
-                      ? "現在は計測開始可能時間外です"
-                      : "スマホを置いて、モンスターを育てよう！"}
+                  : !session
+                    ? "現在は計測開始可能時間外です"
+                    : "スマホを置いて、モンスターを育てよう！"}
+          </p>
+
+          <p role="alert" className={styles.description}>
+            {apiError}
           </p>
 
         </div>
