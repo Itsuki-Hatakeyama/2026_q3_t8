@@ -106,7 +106,7 @@ export default function MonstersPage() {
               </p>
 
               <p className={styles.menuDescription}>
-                モンスターを強くしよう！
+                あとで実装予定
               </p>
             </div>
 
@@ -138,7 +138,7 @@ export default function MonstersPage() {
               </p>
 
               <p className={styles.menuDescription}>
-                モンスターをコレクション！
+                あとで実装予定
               </p>
             </div>
 

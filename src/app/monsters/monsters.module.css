@@ -305,6 +305,20 @@
   font-weight: 700;
 }
 
+.placeholderTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.placeholderText {
+  margin: 8px 0 0;
+  color: #536574;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
 .backLink {
   display: flex;
   align-items: center;
