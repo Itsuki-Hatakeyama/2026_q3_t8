@@ -552,6 +552,81 @@ body {
   color: #536574;
 }
 
+/* 認証画面のエラー表示（配色はプロフィール画面のエラーと揃える） */
+
+.auth-field input[aria-invalid="true"] {
+  border-color: #c0614f;
+  background: #fff8f6;
+}
+
+.auth-field input[aria-invalid="true"]:focus {
+  border-color: #a44432;
+  outline-color: #dc9e9480;
+}
+
+.auth-field-hint,
+.auth-field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.auth-field-hint {
+  color: #65717d;
+}
+
+.auth-field-error {
+  color: #a44432;
+}
+
+.auth-field-error-icon,
+.auth-alert-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #a44432;
+  color: #ffffff;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.auth-field-error-icon {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  font-size: 11px;
+}
+
+.auth-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1.5px solid #dc9e94;
+  border-radius: 12px;
+  background: #fff0ed;
+  color: #a44432;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.auth-alert p {
+  margin: 0;
+}
+
+.auth-alert-icon {
+  width: 24px;
+  height: 24px;
+  font-size: 15px;
+}
+
 .auth-switch {
   position: relative;
   z-index: 1;
