@@ -1,0 +1,47 @@
+.screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+  padding: 20px 18px 94px;
+  color: var(--game-ink, #10283f);
+  background: var(--background, #fff9ed);
+}
+.header { position: relative; text-align: center; padding: 6px 0 18px; }
+.backLink { position: absolute; top: 0; left: 0; color: #536574; font-size: 13px; font-weight: 800; text-decoration: none; }
+.eyebrow { margin: 8px 0 3px; color: #9b7c25; font-size: 10px; font-weight: 900; letter-spacing: .18em; }
+.header h1 { margin: 0; font-size: 25px; font-weight: 900; }
+.lead { margin: 7px 0 0; color: #64717c; font-size: 12px; font-weight: 600; }
+.progressPanel, .ratePanel, .resultPanel, .drawPanel, .panel { width: 100%; margin: 0 0 14px; padding: 17px; border: 2px solid var(--game-ink, #10283f); border-radius: 20px; background: #fffdf8; box-shadow: 0 4px 0 #10283f12; }
+.progressHeading { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 800; }
+.progressHeading strong { font-size: 25px; font-weight: 900; }
+.progressHeading small { color: #7b8790; font-size: 13px; }
+.dayTrack { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 11px; }
+.day, .dayDone { height: 10px; border-radius: 999px; background: #e8e6df; }
+.dayDone { background: #8dce73; box-shadow: inset 0 -2px 0 #5da44a; }
+.hint, .rateNote { margin: 10px 0 0; color: #687783; font-size: 11px; line-height: 1.6; }
+.ratePanel h2, .drawPanel h2, .resultPanel h2 { margin: 0 0 13px; text-align: center; font-size: 17px; font-weight: 900; }
+.rateGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.rateItem { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 8px; border-radius: 12px; background: #f5f2e9; }
+.rateTier, .tierBadge { display: inline-grid; place-items: center; min-width: 27px; height: 27px; padding: 0 7px; border: 1.5px solid #10283f; border-radius: 9px; font-size: 13px; font-weight: 900; }
+.rateItem strong { font-size: 14px; font-weight: 900; }
+.drawPanel, .resultPanel { text-align: center; padding: 20px 17px; }
+.giftIcon { display: grid; place-items: center; width: 66px; height: 66px; margin: 0 auto 10px; border: 2px solid #10283f; border-radius: 22px; background: #ffe58a; font-size: 35px; }
+.drawPanel p { margin: 0 0 16px; color: #64717c; font-size: 12px; line-height: 1.6; }
+.primaryButton, .secondaryButton, .disabledButton { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 53px; padding: 10px 15px; border: 2.5px solid #10283f; border-radius: 999px; background: #ffd447; color: #10283f; font-size: 17px; font-weight: 900; text-decoration: none; cursor: pointer; box-shadow: inset 0 -5px 0 #edb52b, 0 3px 0 #10283f20; }
+.primaryButton:disabled, .disabledButton { background: #e6e3dc; box-shadow: none; cursor: not-allowed; opacity: .8; }
+.secondaryButton { margin-top: 10px; background: #fff; font-size: 14px; }
+.characterFrame { display: grid; place-items: center; width: 210px; height: 210px; max-width: 100%; margin: 0 auto 4px; border-radius: 50%; background: radial-gradient(circle, #fff1b8 0, #fff9ed 68%, transparent 69%); }
+.characterImage { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 3px #10283f20); }
+.characterName { margin: 5px 0 8px; font-size: 25px; font-weight: 900; }
+.tierBadge { min-width: 76px; height: 29px; }
+.resultCaption { margin: 0 0 5px; color: #a17c1c; font-size: 10px; font-weight: 900; letter-spacing: .18em; }
+.resultNote { margin: 13px 0 16px; color: #64717c; font-size: 12px; line-height: 1.6; }
+.message { padding: 30px 0; text-align: center; color: #687783; font-size: 13px; }
+.error { margin: 12px 0; color: #b42318; text-align: center; font-size: 12px; font-weight: 800; }
+.bottomNav { position: fixed; z-index: 5; bottom: max(0px, env(safe-area-inset-bottom)); left: 50%; display: grid; grid-template-columns: repeat(5, 1fr); width: min(430px, 100%); min-height: 66px; padding: 7px 5px 5px; border-top: 2px solid #10283f; background: #fffdf8; transform: translateX(-50%); }
+.bottomNav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #667580; font-size: 19px; font-weight: 800; text-decoration: none; }
+.bottomNav a span { font-size: 10px; }
+.bottomNav a.navActive { color: #10283f; }
+@media (min-width: 480px) { .bottomNav { bottom: max(20px, env(safe-area-inset-bottom)); width: 422px; border-radius: 0 0 24px 24px; } }

@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -23,13 +24,13 @@ model User {
 
   weeklyCycles    WeeklyCycle[]
   focusLogs       FocusLog[]
-  attackerBattles BattleLog[]   @relation("AttackerUser")
-  defenderBattles BattleLog[]   @relation("DefenderUser")
+  attackerBattles BattleLog[] @relation("AttackerUser")
+  defenderBattles BattleLog[] @relation("DefenderUser")
 
   @@map("users")
 }
 
-// 2. characters（キャラマスタ：全13体）
+// 2. characters（キャラクターマスタ：全13体）
 model Character {
   id             Int     @id
   name           String
@@ -38,8 +39,8 @@ model Character {
   isNpcAvailable Boolean @default(true) @map("is_npc_available")
 
   weeklyCycles    WeeklyCycle[]
-  attackerBattles BattleLog[]   @relation("AttackerChar")
-  defenderBattles BattleLog[]   @relation("DefenderChar")
+  attackerBattles BattleLog[] @relation("AttackerChar")
+  defenderBattles BattleLog[] @relation("DefenderChar")
 
   @@map("characters")
 }
@@ -81,15 +82,20 @@ model FocusLog {
 
 // 5. battle_logs（対戦履歴）
 model BattleLog {
-  id             Int      @id @default(autoincrement())
-  attackerUserId Int      @map("attacker_user_id")
-  defenderUserId Int?     @map("defender_user_id")
-  attackerCharId Int      @map("attacker_char_id")
-  defenderCharId Int      @map("defender_char_id")
-  attackerPoint  Int      @map("attacker_point")
-  defenderPoint  Int      @map("defender_point")
-  isWin          Boolean  @map("is_win")
-  createdAt      DateTime @default(now()) @map("created_at")
+  id                Int      @id @default(autoincrement())
+  attackerUserId    Int      @map("attacker_user_id")
+  defenderUserId    Int?     @map("defender_user_id")
+  attackerCharId    Int      @map("attacker_char_id")
+  defenderCharId    Int      @map("defender_char_id")
+  attackerPoint     Int      @map("attacker_point")
+  defenderPoint     Int      @map("defender_point")
+  isWin             Boolean  @map("is_win")
+  turnCount         Int      @default(0) @map("turn_count")
+  attackerFinalHp   Int      @default(0) @map("attacker_final_hp")
+  defenderFinalHp   Int      @default(0) @map("defender_final_hp")
+  battleLogJson     String   @default("[]") @map("battle_log_json")
+  promoted          Boolean  @default(false)
+  createdAt         DateTime @default(now()) @map("created_at")
 
   attackerUser User      @relation("AttackerUser", fields: [attackerUserId], references: [id], onDelete: Cascade)
   defenderUser User?     @relation("DefenderUser", fields: [defenderUserId], references: [id], onDelete: SetNull)

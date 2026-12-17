@@ -1,3 +1,4 @@
+
 /**
  * ガチャ（要件 3.3）
  */
@@ -8,13 +9,14 @@ import {
   type Tier,
 } from "./characters";
 
-/** 排出率の単位。‰（パーミル）で持ち、1000 = 100% とする（小数の誤差を避けるため） */
+/** 排出率の単位。‰（パーミル）で持ち、1000 = 100% とする */
 export const RATE_SCALE = 1000;
 
-type DrawableDays = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+type DrawableDays = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
-/** 達成日数ごとの排出率（要件 3.3 表3-2。単位は ‰） */
+/** 達成日数ごとの排出率（単位は ‰） */
 export const GACHA_RATES: Record<DrawableDays, Record<Tier, number>> = {
+  0: { G: 0, S: 0, A: 0, B: 50, C: 150, D: 800 },
   1: { G: 0, S: 10, A: 40, B: 150, C: 300, D: 500 },
   2: { G: 0, S: 15, A: 60, B: 175, C: 300, D: 450 },
   3: { G: 0, S: 20, A: 80, B: 200, C: 300, D: 400 },
@@ -24,30 +26,29 @@ export const GACHA_RATES: Record<DrawableDays, Record<Tier, number>> = {
   7: { G: 10, S: 90, A: 250, B: 300, C: 200, D: 150 },
 };
 
-/** 達成日数に応じた排出率。0日（引けない）や範囲外は null */
+/** 達成日数に応じた排出率 */
 export function getGachaRates(
   achievedDays: number,
 ): Record<Tier, number> | null {
   return GACHA_RATES[achievedDays as DrawableDays] ?? null;
 }
 
-/** ‰ → %（画面表示用）。例: 15 → 1.5 */
+/** ‰ → %（画面表示用） */
 export function rateToPercent(rate: number): number {
   return rate / (RATE_SCALE / 100);
 }
 
-/** ガチャを引けるか（週1回・達成日数1日以上） */
+/** ガチャを引けるか（週1回・達成日数0日以上） */
 export function canDrawGacha(params: {
   achievedDays: number;
   hasDrawnThisWeek: boolean;
 }): boolean {
-  return params.achievedDays >= 1 && !params.hasDrawnThisWeek;
+  return params.achievedDays >= 0 &&
+    params.achievedDays <= 7 &&
+    !params.hasDrawnThisWeek;
 }
 
-/**
- * ティアを抽選する
- * @param rng 0以上1未満の乱数を返す関数（テストで差し替えられるよう引数にしている）
- */
+/** ティアを抽選する */
 export function drawTier(
   achievedDays: number,
   rng: () => number = Math.random,
@@ -57,14 +58,16 @@ export function drawTier(
 
   const roll = Math.floor(rng() * RATE_SCALE);
   let cumulative = 0;
+
   for (const tier of TIERS) {
     cumulative += rates[tier];
     if (roll < cumulative) return tier;
   }
+
   throw new Error("排出率の合計が100%になっていません");
 }
 
-/** キャラを抽選する（ティアを決めてから、同じティアの中で均等に選ぶ） */
+/** キャラを抽選する */
 export function drawCharacter(
   achievedDays: number,
   rng: () => number = Math.random,
