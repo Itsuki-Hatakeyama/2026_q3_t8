@@ -1,10 +1,24 @@
-import { notImplemented } from "@/lib/api";
 
-/**
- * POST /api/auth/signout — ログアウト
- *
- * TODO（認証方式が決まったら実装）
- */
+import { NextResponse } from "next/server";
+import { SESSION_COOKIE_NAME } from "@/lib/auth";
+
 export async function POST() {
-  return notImplemented("ログアウト");
+  const response = NextResponse.json({
+    success: true,
+    message: "ログアウトしました。",
+  });
+
+  response.cookies.set(
+    SESSION_COOKIE_NAME,
+    "",
+    {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 0,
+    },
+  );
+
+  return response;
 }
