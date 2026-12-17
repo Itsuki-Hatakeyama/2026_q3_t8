@@ -3,32 +3,31 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import styles from "./home.module.css";
-
-// ロジック: @/lib/game/rank,
-// measurement（countAchievedDays）,
-// gacha（getGachaRates）, battle（totalPoint）
+import { redirect } from "next/navigation";
+import { getCurrentUserId } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import {
+  RANKS,
+  RANK_LABELS,
+  winsUntilNextRank,
+  type Rank,
+} from "@/lib/game/rank";
+import {
+  countAchievedDays,
+} from "@/lib/game/measurement";
+import {
+  getGachaRates,
+  rateToPercent,
+} from "@/lib/game/gacha";
+import {
+  toGameWeek,
+  nextGameWeek,
+} from "@/lib/game/gameTime";
 
 export const metadata: Metadata = { title: "ホーム" };
 
-// 既存の仮データ
-const DUMMY = {
-  nickname: "テスト太郎",
-  rankLabel: "ドパガキ",
-  nextRankLabel: "クソガキ",
-  winsToNextRank: 2,
-  achievedDays: 3,
-  rates: [
-    { tier: "G", percent: 0 },
-    { tier: "S", percent: 2 },
-    { tier: "A", percent: 8 },
-    { tier: "B", percent: 20 },
-    { tier: "C", percent: 30 },
-    { tier: "D", percent: 40 },
-  ],
-};
-
 // 排出率の表示順
-const TIER_ORDER = ["D", "C", "B", "A", "S", "G"];
+const TIER_ORDER = ["D", "C", "B", "A", "S", "G"] as const;
 
 // グレード別の色
 const TIER_COLORS: Record<string, string> = {
@@ -40,45 +39,133 @@ const TIER_COLORS: Record<string, string> = {
   G: "#f6a6a6",
 };
 
+// DBに保存されているランクをゲーム内のランクコードに変換
+function toRank(value: string): Rank {
+  const rankMap: Record<string, Rank> = {
+    DOPAGAKI: "DOPAGAKI",
+    KUSOGAKI: "KUSOGAKI",
+    GAKI: "GAKI",
+    SEROGAKI: "SEROGAKI",
+    ドパガキ: "DOPAGAKI",
+    クソガキ: "KUSOGAKI",
+    ガキ: "GAKI",
+    セロガキ: "SEROGAKI",
+  };
+
+  return rankMap[value] ?? "DOPAGAKI";
+}
+
 // 下部ナビゲーション
 const MENU = [
   { label: "ホーム", icon: "⌂", href: "/home" },
-  { label: "バトル", icon: "⚔", href: "/battle"},
+  { label: "バトル", icon: "⚔", href: "/battle" },
   { label: "ガチャ", icon: "🎁", href: "/gacha" },
   { label: "モンスター", icon: "🐉", href: "/monsters" },
   { label: "プロフィール", icon: "👤", href: "/profile" },
 ];
 
-export default function HomePage() {
-  const rates = TIER_ORDER.map((tier) =>
-    DUMMY.rates.find((rate) => rate.tier === tier)
-  ).filter((rate) => rate !== undefined);
+export default async function HomePage() {
+  const userId = await getCurrentUserId();
+
+  if (!userId) {
+    redirect("/signin");
+  }
+
+  // 現在のゲーム週を取得（月曜日4:00 JSTに切り替わる）
+  const now = new Date();
+  const currentWeek = toGameWeek(now);
+  const followingWeek = nextGameWeek(currentWeek);
+
+  // ログイン中のユーザー情報と今週の達成記録を取得
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+    select: {
+      username: true,
+      currentRank: true,
+      rankWins: true,
+      focusLogs: {
+        where: {
+          gameDate: {
+            gte: currentWeek,
+            lt: followingWeek,
+          },
+          status: "ACHIEVED",
+        },
+        select: {
+          gameDate: true,
+        },
+      },
+    },
+  });
+
+  if (!user) {
+    redirect("/signin");
+  }
+
+  // ランク情報
+  const currentRank = toRank(user.currentRank);
+  const rankLabel = RANK_LABELS[currentRank];
+
+  const rankIndex = RANKS.indexOf(currentRank);
+  const nextRank = RANKS[rankIndex + 1];
+  const nextRankLabel = nextRank
+    ? RANK_LABELS[nextRank]
+    : null;
+
+  const winsToNextRank = winsUntilNextRank({
+    rank: currentRank,
+    winsInRank: user.rankWins,
+  });
+
+  // 今週の達成日数を計算
+  const achievedGameDays = user.focusLogs.map(
+    (log) => log.gameDate
+  );
+
+  const achievedDays = countAchievedDays(
+    achievedGameDays,
+    currentWeek
+  );
+
+  // 達成日数に応じた実際のガチャ排出率
+  const gachaRates = getGachaRates(achievedDays);
+    const rates = TIER_ORDER.map((tier) => {
+    const percent = gachaRates
+      ? rateToPercent(gachaRates[tier as keyof typeof gachaRates])
+      : 0;
+
+    return {
+      tier,
+      percent,
+    };
+  });
 
   return (
     <main className={styles.screen}>
-
       {/* ユーザー名 */}
       <header className={styles.header}>
         <h1>
           ようこそ！
-          <span>{DUMMY.nickname}さん</span>
+          <span>{user.username}さん</span>
         </h1>
       </header>
 
       {/* ランク・達成日数 */}
       <section className={styles.statusCard}>
-
         <div className={styles.statusRow}>
           <h2>現在のランク</h2>
 
           <span className={styles.rankBadge}>
-            {DUMMY.rankLabel}
+            {rankLabel}
           </span>
         </div>
 
         <p className={styles.nextRank}>
-          {DUMMY.nextRankLabel}まであと
-          {DUMMY.winsToNextRank}勝
+          {nextRankLabel
+            ? `${nextRankLabel}まであと${winsToNextRank}勝`
+            : "最高ランク到達！"}
         </p>
 
         <div className={styles.statusDivider} />
@@ -87,7 +174,7 @@ export default function HomePage() {
           <h2>今週の達成日数</h2>
 
           <p className={styles.achievedDays}>
-            {DUMMY.achievedDays}
+            {achievedDays}
             <span> / 7</span>
           </p>
         </div>
@@ -99,20 +186,19 @@ export default function HomePage() {
           aria-label="今週の達成日数"
           aria-valuemin={0}
           aria-valuemax={7}
-          aria-valuenow={DUMMY.achievedDays}
+          aria-valuenow={achievedDays}
         >
           {Array.from({ length: 7 }, (_, index) => (
             <div
               key={index}
               className={`${styles.day} ${
-                index < DUMMY.achievedDays
+                index < achievedDays
                   ? styles.dayAchieved
                   : ""
               }`}
             />
           ))}
         </div>
-
       </section>
 
       {/* ガチャ排出率 */}
@@ -192,38 +278,24 @@ export default function HomePage() {
             </>
           );
 
-          if (item.href) {
-            return (
-              <Link
-                key={item.label}
-                href={item.href}
-                aria-current={
-                  item.href === "/home" ? "page" : undefined
-                }
-                className={`${styles.navItem} ${
-                  item.href === "/home"
-                    ? styles.navActive
-                    : ""
-                }`}
-              >
-                {content}
-              </Link>
-            );
-          }
-
           return (
-            <button
+            <Link
               key={item.label}
-              type="button"
-              className={styles.navItem}
-              disabled
+              href={item.href}
+              aria-current={
+                item.href === "/home" ? "page" : undefined
+              }
+              className={`${styles.navItem} ${
+                item.href === "/home"
+                  ? styles.navActive
+                  : ""
+              }`}
             >
               {content}
-            </button>
+            </Link>
           );
         })}
       </nav>
-
     </main>
   );
 }
